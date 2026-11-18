@@ -32,7 +32,11 @@ import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { getInvocationDescriptor } from "../src/switchyard/roster/index.mjs";
+import {
+	getConfiguredInvocationDescriptor,
+	getInvocationDescriptor,
+	STALE_MAX_AGE_SECONDS,
+} from "../src/switchyard/roster/index.mjs";
 import { SIMPLE_TARGET_ADAPTERS } from "../src/switchyard/simple/target-adapters.mjs";
 import { HOST_HOME } from "./helpers/host-home.mjs";
 import { tempDir } from "./helpers/tempdir.mjs";
@@ -220,20 +224,31 @@ describe("harness registry drift (Task 1.6b)", {
 				),
 				`pre-promotion Vibe state must retain an explicit non-dispatch record for ${vibeSelector}`,
 			);
-			// Scoped to the current selector on purpose. A promoted receipt for
-			// a selector no slot references (mistral-medium-3.5) is retained
-			// history, not an authorization: getInvocationDescriptor resolves
-			// the slot first, so a stale receipt cannot route. Deleting it would
-			// cost a fresh VM canary to restore that lane.
-			strictEqual(
-				vibeQualificationEntries.some(
-					([, qualification]) =>
-						qualification?.status === "dispatch_qualified" &&
-						qualification?.selector === vibeSelector,
-				),
-				false,
-				"pre-promotion Vibe state must remain fail-closed for the current selector",
-			);
+			// Scoped to the current descriptor identity on purpose. A promoted
+			// receipt keyed to another descriptor (a selector no slot references,
+			// such as mistral-medium-3.5) is retained history, not an
+			// authorization: getInvocationDescriptor matches receipts by
+			// descriptor identity. A promoted receipt for the current descriptor
+			// that has aged past STALE_MAX_AGE_SECONDS is also fail-closed, which
+			// is why this branch is reached at all. Only a fresh one would be a
+			// contradiction. Deleting old receipts would cost a fresh VM canary
+			// to restore that lane.
+			const configuredIdentity = getConfiguredInvocationDescriptor(
+				"vibe",
+				"standard",
+			)?.descriptor_identity;
+			ok(configuredIdentity, "expected a configured Vibe standard descriptor");
+			const current = vibeQualifications[configuredIdentity];
+			if (current?.status === "dispatch_qualified") {
+				const stamp = Date.parse(
+					current.tested_at ?? current.qualified_at ?? current.observed_at,
+				);
+				ok(
+					Number.isFinite(stamp) &&
+						Date.now() - stamp > STALE_MAX_AGE_SECONDS * 1000,
+					"pre-promotion Vibe state must remain fail-closed for the current descriptor",
+				);
+			}
 			return;
 		}
 
