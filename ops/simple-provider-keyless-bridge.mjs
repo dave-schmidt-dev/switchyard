@@ -6,6 +6,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
+	chmodSync,
 	createReadStream,
 	existsSync,
 	lstatSync,
@@ -1060,7 +1061,7 @@ export async function runBridge({
 			cleanupFailed = true;
 		}
 		try {
-			rmSync(runtime, { recursive: true, force: true });
+			removeRuntime(runtime);
 		} catch {
 			cleanupFailed = true;
 		}
@@ -1069,6 +1070,23 @@ export async function runBridge({
 			if (cleanupFailed) fail("runtime cleanup failed");
 		}
 	}
+}
+
+// Vibe 3.1.5 unpacks bundled plugins into read-only directories under the
+// session log, so a plain recursive delete fails. Make only real directories
+// writable (lstat: the Keychains symlink is never followed) and retry once.
+function removeRuntime(runtime) {
+	try {
+		rmSync(runtime, { recursive: true, force: true });
+		return;
+	} catch {}
+	const unlock = (path) => {
+		if (!lstatSync(path).isDirectory()) return;
+		chmodSync(path, 0o700);
+		for (const name of readdirSync(path)) unlock(join(path, name));
+	};
+	unlock(runtime);
+	rmSync(runtime, { recursive: true, force: true });
 }
 
 async function readBoundedStdin() {

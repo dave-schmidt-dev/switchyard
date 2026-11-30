@@ -203,6 +203,9 @@ test("runVibeCode accepts the Vibe 3.1.5 unified session layout", async (t) => {
 cat >/dev/null
 mkdir -p "$VIBE_HOME/logs/session/unified/s"
 printf '{"config":{"active_model":"glm-5-3"}}' > "$VIBE_HOME/logs/session/unified/s/meta.json"
+mkdir -p "$VIBE_HOME/logs/session/plugins/pkg"
+printf x > "$VIBE_HOME/logs/session/plugins/pkg/plugin.json"
+chmod 500 "$VIBE_HOME/logs/session/plugins/pkg"
 printf 'done'
 `,
 		{ mode: 0o755 },
@@ -217,6 +220,12 @@ printf 'done'
 			timeoutMs: HANG_GUARD_MS,
 		});
 		assert.equal(result.code, 0);
+		assert.equal(
+			readdirSync(item.root).some((name) =>
+				name.startsWith(".switchyard-vibecode-"),
+			),
+			false,
+		);
 	} finally {
 		item.cleanup();
 	}

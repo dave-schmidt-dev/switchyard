@@ -9,7 +9,9 @@
 // item or send anything anywhere.
 
 import {
+	chmodSync,
 	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
@@ -152,6 +154,23 @@ function verifyVibeSession(runtime, model) {
 	);
 }
 
+// Vibe 3.1.5 unpacks bundled plugins into read-only directories under the
+// session log, so a plain recursive delete fails. Make only real directories
+// writable (lstat: the Keychains symlink is never followed) and retry once.
+function removeRuntime(runtime) {
+	try {
+		rmSync(runtime, { recursive: true, force: true });
+		return;
+	} catch {}
+	const unlock = (path) => {
+		if (!lstatSync(path).isDirectory()) return;
+		chmodSync(path, 0o700);
+		for (const name of readdirSync(path)) unlock(join(path, name));
+	};
+	unlock(runtime);
+	rmSync(runtime, { recursive: true, force: true });
+}
+
 export async function runVibeCode({
 	model,
 	worktree,
@@ -200,7 +219,7 @@ export async function runVibeCode({
 			},
 		});
 	} finally {
-		rmSync(runtime, { recursive: true, force: true });
+		removeRuntime(runtime);
 	}
 }
 
