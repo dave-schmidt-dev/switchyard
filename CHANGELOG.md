@@ -97,6 +97,7 @@ Noteworthy changes follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en
 - Host-detected Git control tampering now retains only closed `{kind, area}` evidence in the result, run record, routing attempt and failure log; provider-controlled paths and messages remain excluded.
 - Host git calls on a provider-writable disposable clone pin `core.fsmonitor`, `core.hooksPath`, `diff.external`, `core.attributesFile` and `core.commitGraph`, and the clone's `.git` control state is snapshotted before the provider runs and verified, case-insensitively, before every host git read. Tampered, unreadable or redirected control state (hooks, config, alternates, http-alternates, replace refs) fails closed as `unsafe_diff` with diagnostic `git_control_tampered` and a closed-enum `gitControlTamper {kind, area}`; a trusted shared-clone detach is accepted.
 - Updated the locked `smol-toml` dependency from 1.7.0 to 1.9.1, clearing the high-severity `npm audit` findings GHSA-7w5x-hrqm-74c2 and GHSA-r4xh-jqrq-34v2 (denial of service on malformed TOML); `npm audit` now reports no vulnerabilities.
+- Patched a vulnerable transitive dependency found by the 2026-11-30 OSV scan with an npm override for zod 4.6.6.
 
 ### Changed
 

@@ -35,5 +35,8 @@
 		"@biomejs/biome": "^2.5.2",
 		"fast-check": "^4.9.0",
 		"knip": "^6.24.0"
+	},
+	"overrides": {
+		"zod": "^4.6.6"
 	}
 }
