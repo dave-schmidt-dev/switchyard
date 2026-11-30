@@ -130,21 +130,26 @@ export function vibeCodeSeatbeltProfile({ worktree, runtime, keychains }) {
 }
 
 function verifyVibeSession(runtime, model) {
-	const sessions = join(runtime, "vibe", "logs", "session");
-	if (!existsSync(sessions)) return false;
-	return readdirSync(sessions, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
-		.some((dir) => {
-			try {
-				return (
-					JSON.parse(
-						readFileSync(join(sessions, dir.name, "meta.json"), "utf8"),
-					)?.config?.active_model === model
-				);
-			} catch {
-				return false;
-			}
-		});
+	// Vibe 3.1.5 writes sessions under `unified/`; older releases wrote them
+	// directly under the save directory.
+	const root = join(runtime, "vibe", "logs", "session");
+	return [root, join(root, "unified")].some(
+		(sessions) =>
+			existsSync(sessions) &&
+			readdirSync(sessions, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.some((dir) => {
+					try {
+						return (
+							JSON.parse(
+								readFileSync(join(sessions, dir.name, "meta.json"), "utf8"),
+							)?.config?.active_model === model
+						);
+					} catch {
+						return false;
+					}
+				}),
+	);
 }
 
 export async function runVibeCode({

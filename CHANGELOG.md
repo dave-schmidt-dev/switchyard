@@ -4,6 +4,10 @@ Noteworthy changes follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en
 
 ## [Unreleased]
 
+### Fixed
+
+- The Vibe bridge and launcher find the session record that Vibe 3.1.5 writes under `logs/session/unified/`, so completed Vibe runs no longer fail the model-alias check. Older flat session layouts are still accepted.
+
 ### Changed
 
 - README and INVARIANTS rewritten in plain English with no token growth.

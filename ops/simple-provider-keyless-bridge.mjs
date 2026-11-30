@@ -663,21 +663,26 @@ function renderOpenCodeConfig(port, upstreamModel) {
 	});
 }
 function verifyVibeSession(runtime, model) {
-	const sessions = join(runtime, "vibe", "logs", "session");
-	if (!existsSync(sessions)) return false;
-	const dirs = readdirSync(sessions, { withFileTypes: true }).filter((x) =>
-		x.isDirectory(),
+	// Vibe 3.1.5 writes sessions under `unified/`; older releases wrote them
+	// directly under the save directory.
+	const root = join(runtime, "vibe", "logs", "session");
+	return [root, join(root, "unified")].some(
+		(sessions) =>
+			existsSync(sessions) &&
+			readdirSync(sessions, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.some((dir) => {
+					try {
+						return (
+							JSON.parse(
+								readFileSync(join(sessions, dir.name, "meta.json"), "utf8"),
+							)?.config?.active_model === model
+						);
+					} catch {
+						return false;
+					}
+				}),
 	);
-	return dirs.some((dir) => {
-		try {
-			return (
-				JSON.parse(readFileSync(join(sessions, dir.name, "meta.json"), "utf8"))
-					?.config?.active_model === model
-			);
-		} catch {
-			return false;
-		}
-	});
 }
 function cliReadPaths(target, cliPath) {
 	return target === "vibe"

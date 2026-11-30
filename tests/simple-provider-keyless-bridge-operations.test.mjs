@@ -533,8 +533,8 @@ if [ "$1" = "-p" ] && [ "$agent" = "accept-edits" ]; then
 		exit 0
 	fi
 	/bin/bash -c "printf 'approved edit\\n' > approval-edit.txt"
-	mkdir -p "$VIBE_HOME/logs/session/session_approval"
-	printf '{"config":{"active_model":"glm-5-3"}}' > "$VIBE_HOME/logs/session/session_approval/meta.json"
+	mkdir -p "$VIBE_HOME/logs/session/unified/session_approval"
+	printf '{"config":{"active_model":"glm-5-3"}}' > "$VIBE_HOME/logs/session/unified/session_approval/meta.json"
 fi
 `,
 		{ mode: 0o755 },

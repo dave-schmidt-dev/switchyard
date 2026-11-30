@@ -192,6 +192,36 @@ printf 'done'
 	}
 });
 
+test("runVibeCode accepts the Vibe 3.1.5 unified session layout", async (t) => {
+	if (!seatbeltAvailable())
+		return t.skip("host Seatbelt unavailable under outer sandbox");
+	const item = setup();
+	const fake = join(item.worktree, "fake-vibe");
+	writeFileSync(
+		fake,
+		`#!/bin/sh
+cat >/dev/null
+mkdir -p "$VIBE_HOME/logs/session/unified/s"
+printf '{"config":{"active_model":"glm-5-3"}}' > "$VIBE_HOME/logs/session/unified/s/meta.json"
+printf 'done'
+`,
+		{ mode: 0o755 },
+	);
+	try {
+		const result = await runVibeCode({
+			model: "glm-5-3",
+			worktree: item.worktree,
+			prompt: "synthetic task",
+			cliPath: fake,
+			keychains: item.keychains,
+			timeoutMs: HANG_GUARD_MS,
+		});
+		assert.equal(result.code, 0);
+	} finally {
+		item.cleanup();
+	}
+});
+
 test("runVibeCode fails closed when the served alias is not proven", async (t) => {
 	if (!seatbeltAvailable())
 		return t.skip("host Seatbelt unavailable under outer sandbox");
