@@ -8,6 +8,7 @@ import {
 	__resetRosterCacheForTests,
 	resolveTargetIdentity,
 } from "../src/switchyard/roster/index.mjs";
+import { SIMPLE_TARGET_ADAPTERS } from "../src/switchyard/simple/args.mjs";
 import { runSimpleRoutingTask } from "../src/switchyard/simple/routing-run.mjs";
 import {
 	openRoutingRun,
@@ -37,10 +38,16 @@ const previousEnv = Object.fromEntries(
 );
 let snapshotPath;
 
+// Use a selector the antigravity adapter accepts today, so the fixture does
+// not break when the adapter's selector catalog changes.
+const AGY_SELECTOR = SIMPLE_TARGET_ADAPTERS.find(
+	(adapter) => adapter.targetId === "antigravity",
+).selectors[0];
+
 const DESCRIPTORS = {
 	antigravity: {
 		target_id: "antigravity",
-		selector: "gemini-3.8-flash-medium",
+		selector: AGY_SELECTOR,
 		invocation_args: [],
 	},
 	"opencode-go": {
@@ -55,8 +62,8 @@ function writeRoster(dir) {
 		schema_version: 1,
 		models: {
 			"t/agy-standard": {
-				selector: "gemini-3.8-flash-medium",
-				base_model: "gemini-3.8-flash-medium",
+				selector: AGY_SELECTOR,
+				base_model: AGY_SELECTOR,
 				model_provider: "fixture",
 				status: "active",
 			},
@@ -75,7 +82,7 @@ function writeRoster(dir) {
 				technical_ceiling: "standard",
 				implementor_priority: 1,
 				qualifications: {
-					"gemini-3.8-flash-medium": { status: "qualified" },
+					[AGY_SELECTOR]: { status: "qualified" },
 				},
 				slots: {
 					low: [],

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { createProviderReliabilityDiagnostic } from "../src/switchyard/diagnostics/provider-reliability.mjs";
 import { __resetRosterCacheForTests } from "../src/switchyard/roster/index.mjs";
+import { SIMPLE_TARGET_ADAPTERS } from "../src/switchyard/simple/args.mjs";
 import { routeDiagnosticPatch } from "../src/switchyard/simple/route-evidence.mjs";
 import {
 	liveRouteExhaustion,
@@ -74,11 +75,17 @@ function withPinnedRoster() {
 	};
 }
 
+// Use a selector the antigravity adapter accepts today, so the fixture does
+// not break when the adapter's selector catalog changes.
+const AGY_SELECTOR = SIMPLE_TARGET_ADAPTERS.find(
+	(adapter) => adapter.targetId === "antigravity",
+).selectors[0];
+
 const DESCRIPTORS = {
 	codex: { target_id: "codex", selector: "any-model", invocation_args: [] },
 	antigravity: {
 		target_id: "antigravity",
-		selector: "gemini-3.8-flash-medium",
+		selector: AGY_SELECTOR,
 		invocation_args: [],
 	},
 };
