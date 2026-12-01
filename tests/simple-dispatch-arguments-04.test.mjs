@@ -140,7 +140,7 @@ describe("simple dispatch argument boundary", () => {
 			"agy",
 			{
 				target_id: "antigravity",
-				selector: "gemini-3.8-flash-high",
+				selector: "gemini-4-hydrogen-high",
 			},
 			"work",
 			"/tmp/worktree",
@@ -154,7 +154,7 @@ describe("simple dispatch argument boundary", () => {
 			"--dangerously-skip-permissions",
 			"--sandbox",
 			"--model",
-			"gemini-3.8-flash-high",
+			"gemini-4-hydrogen-high",
 			"--add-dir",
 			"/tmp/worktree",
 			"--output-format",

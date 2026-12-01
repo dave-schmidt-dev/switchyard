@@ -75,7 +75,7 @@ test("the canary checks every flag the in-process argv builders emit", () => {
 	deepStrictEqual(codex.args.slice(0, 1), ["exec"]);
 	assertCovered("codex", codex.args);
 	for (const [targetId, selector] of [
-		["antigravity", "gemini-3.8-flash-medium"],
+		["antigravity", "gemini-4-hydrogen-medium"],
 		["antigravity-claude", "claude-sonnet-4-6"],
 	])
 		assertCovered(

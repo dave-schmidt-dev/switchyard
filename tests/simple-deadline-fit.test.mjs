@@ -38,7 +38,7 @@ const DESCRIPTORS = {
 	codex: { target_id: "codex", selector: "any-model", invocation_args: [] },
 	antigravity: {
 		target_id: "antigravity",
-		selector: "gemini-3.8-flash-medium",
+		selector: "gemini-4-hydrogen-medium",
 		invocation_args: [],
 	},
 };

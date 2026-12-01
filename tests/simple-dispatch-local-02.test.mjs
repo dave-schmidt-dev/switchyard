@@ -251,7 +251,7 @@ describe("simple local execution path", () => {
 					}),
 					getInvocationDescriptor: () => ({
 						target_id: "antigravity",
-						selector: "gemini-3.8-flash-high",
+						selector: "gemini-4-hydrogen-high",
 						invocation_args: [],
 					}),
 					executeProvider: (context) =>

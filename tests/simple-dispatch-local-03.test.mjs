@@ -239,7 +239,7 @@ describe("simple local execution path", () => {
 			},
 			antigravity: {
 				target_id: "antigravity",
-				selector: "gemini-3.8-flash-medium",
+				selector: "gemini-4-hydrogen-medium",
 				invocation_args: [],
 			},
 			"copilot-student": {
