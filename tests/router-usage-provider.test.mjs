@@ -45,7 +45,6 @@ const GRADUS_PROVIDER_DISPLAY_NAMES = [
 	"Codex",
 	"Claude",
 	"Antigravity",
-	"Antigravity (Claude)",
 	"Copilot",
 	"Cursor",
 	"OpenCode Go",

@@ -63,7 +63,7 @@ export const CLI_CONTRACTS = Object.freeze([
 	}),
 	Object.freeze({
 		cli: "agy",
-		targets: Object.freeze(["antigravity", "antigravity-claude"]),
+		targets: Object.freeze(["antigravity"]),
 		binary: "agy",
 		scope: Object.freeze([]),
 		flags: Object.freeze([

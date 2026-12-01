@@ -47,7 +47,7 @@ export function fixture(overrides = {}) {
 	deps.runSimpleTask = async (opts, context) => {
 		const selected = context.route({
 			availableProviders: overrides.__targets ?? [
-				"antigravity-claude",
+				"antigravity",
 				"codex",
 				"vibe",
 			],

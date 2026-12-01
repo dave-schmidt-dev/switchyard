@@ -1,53 +1,51 @@
 {
 	"schema_version": 1,
 	"models": {
-		"fixture/agy-claude-standard": {
-			"selector": "fixture-agy-claude-standard",
-			"base_model": "fixture-agy-claude-standard",
+		"fixture/vibe-code-standard": {
+			"selector": "fixture-vibe-code-standard",
+			"base_model": "fixture-vibe-code-standard",
 			"model_provider": "fixture",
 			"status": "active"
 		},
-		"fixture/agy-gemini-standard": {
-			"selector": "fixture-agy-gemini-standard",
-			"base_model": "fixture-agy-gemini-standard",
+		"fixture/vibe-standard": {
+			"selector": "fixture-vibe-standard",
+			"base_model": "fixture-vibe-standard",
 			"model_provider": "fixture",
 			"status": "active"
 		}
 	},
 	"targets": {
-		"antigravity-claude": {
-			"harness": "agy",
-			"snapshot_name": "Antigravity (Claude)",
-			"credential_profile": "claude-profile",
+		"vibe-code": {
+			"harness": "vibe",
+			"snapshot_name": "Vibe Code",
+			"credential_profile": "vibe-code-profile",
 			"enabled": true,
 			"technical_ceiling": "standard",
 			"implementor_priority": 1,
 			"qualifications": {
-				"fixture-agy-claude-standard": { "status": "qualified" }
+				"fixture-vibe-code-standard": { "status": "qualified" }
 			},
 			"slots": {
 				"low": [],
 				"standard": [
-					{ "model_ref": "fixture/agy-claude-standard", "priority": 1 }
+					{ "model_ref": "fixture/vibe-code-standard", "priority": 1 }
 				],
 				"high": []
 			}
 		},
-		"antigravity": {
-			"harness": "agy",
-			"snapshot_name": "Antigravity",
-			"credential_profile": "gemini-profile",
+		"vibe": {
+			"harness": "vibe",
+			"snapshot_name": "Vibe",
+			"credential_profile": "vibe-profile",
 			"enabled": true,
 			"technical_ceiling": "standard",
 			"implementor_priority": 1,
 			"qualifications": {
-				"fixture-agy-gemini-standard": { "status": "qualified" }
+				"fixture-vibe-standard": { "status": "qualified" }
 			},
 			"slots": {
 				"low": [],
-				"standard": [
-					{ "model_ref": "fixture/agy-gemini-standard", "priority": 1 }
-				],
+				"standard": [{ "model_ref": "fixture/vibe-standard", "priority": 1 }],
 				"high": []
 			}
 		}

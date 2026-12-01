@@ -230,13 +230,13 @@ describe("roster loader — provider vocabularies and real-roster coherence", ()
 		strictEqual(report.ok, true);
 	});
 
-	it("retains enabled Antigravity Claude while Gemini Antigravity is disabled", () => {
+	it("retains enabled Vibe Code while Vibe is disabled", () => {
 		const roster = makeRoster();
-		const modelRef = "anthropic/agy-sonnet";
-		const selector = "claude-sonnet-4-6";
+		const modelRef = "zai/vibe-code-glm";
+		const selector = "glm-5-3";
 		roster.models[modelRef] = { selector, status: "active" };
 		const descriptor = {
-			target_id: "antigravity-claude",
+			target_id: "vibe-code",
 			model_ref: modelRef,
 			selector,
 			effort: null,
@@ -245,15 +245,15 @@ describe("roster loader — provider vocabularies and real-roster coherence", ()
 		};
 		const descriptorIdentity = getInvocationDescriptorIdentity(
 			descriptor,
-			"agy",
+			"vibe",
 		);
-		roster.targets.antigravity = {
-			harness: "agy",
+		roster.targets.vibe = {
+			harness: "vibe",
 			enabled: false,
 			slots: { low: [], standard: [], high: [] },
 		};
-		roster.targets["antigravity-claude"] = {
-			harness: "agy",
+		roster.targets["vibe-code"] = {
+			harness: "vibe",
 			enabled: true,
 			slots: { low: [], standard: [{ model_ref: modelRef }], high: [] },
 			qualifications: {
@@ -272,9 +272,9 @@ describe("roster loader — provider vocabularies and real-roster coherence", ()
 		strictEqual(report.ok, true);
 		ok(
 			report.eligibleByClass.standard.some(
-				(entry) => entry.targetId === "antigravity-claude",
+				(entry) => entry.targetId === "vibe-code",
 			),
 		);
-		ok(report.excludedTargets.includes("antigravity"));
+		ok(report.excludedTargets.includes("vibe"));
 	});
 });

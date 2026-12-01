@@ -85,7 +85,7 @@ describe("renewDispatchReceipts", () => {
 
 	it("asks the roster CLI to renew exactly this run's record in the routing roster", async () => {
 		installRoster(
-			"echo 'renewed  antigravity-claude.standard 5db604e3907f -> 2026-09-18T21:21:22.121Z'",
+			"echo 'renewed  antigravity.standard 5db604e3907f -> 2026-09-18T21:21:22.121Z'",
 		);
 		await renewDispatchReceipts("simple-a", report, recordRun("simple-a"));
 
@@ -96,7 +96,7 @@ describe("renewDispatchReceipts", () => {
 			"/fixture/roster.json",
 		]);
 		deepStrictEqual(reported, [
-			"dispatch: renewed  antigravity-claude.standard 5db604e3907f -> 2026-09-18T21:21:22.121Z",
+			"dispatch: renewed  antigravity.standard 5db604e3907f -> 2026-09-18T21:21:22.121Z",
 		]);
 	});
 

@@ -138,11 +138,11 @@ describe("simple dispatch argument boundary", () => {
 	it("fails closed when a target and shared harness descriptor do not match", () => {
 		deepStrictEqual(
 			simpleProviderCompatibility({
-				targetId: "antigravity-claude",
+				targetId: "antigravity",
 				harness: "agy",
 				descriptor: {
-					target_id: "antigravity-claude",
-					selector: "gemini-3.8-flash-high",
+					target_id: "antigravity",
+					selector: "glm-5-3-medium",
 				},
 			}),
 			{ compatible: false, reason: "local_descriptor_model_unavailable" },

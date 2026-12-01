@@ -42,7 +42,7 @@ test("environment-broken dry-run check is remembered and later invocations stop 
 		checkIdentity: identity(command),
 	});
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failurePhase: "baseline",
@@ -64,7 +64,7 @@ test("environment-broken dry-run check is remembered and later invocations stop 
 	const first = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(first.direction, "stop");
 	strictEqual(first.stopReason, "check_environment_failed");
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 	strictEqual(first.attempts.length, 1);
 	strictEqual(first.attempts[0].terminal, "skipped");
 	deepStrictEqual(first.failedTargetIds, []);
@@ -82,7 +82,7 @@ test("environment-broken dry-run check is remembered and later invocations stop 
 	const second = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(second.direction, "stop");
 	strictEqual(second.stopReason, "check_known_broken");
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 	strictEqual(second.attempts.length, 1);
 	deepStrictEqual(second.brokenCheck, entry);
 	deepStrictEqual(second.failedTargetIds, []);
@@ -90,12 +90,12 @@ test("environment-broken dry-run check is remembered and later invocations stop 
 	f.options.routingRunId = "run-2";
 	const isolated = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(isolated.stopReason, "check_environment_failed");
-	deepStrictEqual(f.calls, ["antigravity-claude", "antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity", "antigravity"]);
 });
 
 test("genuine check failure continues to the next provider and writes no memory", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failurePhase: "checks",
@@ -110,7 +110,7 @@ test("genuine check failure continues to the next provider and writes no memory"
 	});
 	const outcome = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(outcome.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 	const state = readRoutingRunState(f.options.projectPath, "run-1", {
 		stateRoot: f.deps.stateRoot,
 	});
@@ -120,7 +120,7 @@ test("genuine check failure continues to the next provider and writes no memory"
 
 test("post-provider environment classification stops without writing memory", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failurePhase: "checks",
@@ -142,7 +142,7 @@ test("post-provider environment classification stops without writing memory", as
 	const outcome = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(outcome.direction, "stop");
 	strictEqual(outcome.stopReason, "check_environment_failed");
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 	deepStrictEqual(
 		readRoutingRunState(f.options.projectPath, "run-1", {
 			stateRoot: f.deps.stateRoot,

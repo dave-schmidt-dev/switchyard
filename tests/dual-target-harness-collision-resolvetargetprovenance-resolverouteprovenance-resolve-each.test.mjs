@@ -17,17 +17,17 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const FIXTURE_PATH = resolve(
 	__dirname,
 	"fixtures",
-	"roster.dual-agy.fixture.json",
+	"roster.dual-opencode.fixture.json",
 );
-const ANTIGRAVITY = "Antigravity";
-const ANTIGRAVITY_CLAUDE = "Antigravity (Claude)";
+const OPENCODE_ZEN = "OpenCode Zen";
+const OPENCODE_GO = "OpenCode Go";
 const SNAPSHOT_PATH = join(
 	tmpdir(),
-	`switchyard-dual-agy-${process.pid}-${randomUUID()}.json`,
+	`switchyard-dual-opencode-${process.pid}-${randomUUID()}.json`,
 );
 const QUALIFIED_FIXTURE_PATH = join(
 	tmpdir(),
-	`switchyard-dual-agy-qualified-${process.pid}-${randomUUID()}.json`,
+	`switchyard-dual-opencode-qualified-${process.pid}-${randomUUID()}.json`,
 );
 const previousRosterPath = process.env.SWITCHYARD_ROSTER_PATH;
 function withDispatchQualifiedDescriptors(roster) {
@@ -94,34 +94,34 @@ after(() => {
 	}
 });
 describe("resolveTargetProvenance / resolveRouteProvenance resolve each target's OWN identity (C.8)", () => {
-	it("resolves the Claude bucket's target id, selector, and credential_profile", () => {
-		deepStrictEqual(resolveTargetProvenance(ANTIGRAVITY_CLAUDE, "standard"), {
-			resolved_target: "antigravity-claude",
-			resolved_harness: "agy",
-			resolved_selector: "fixture-agy-claude-standard",
-			resolved_credential_profile: "claude-profile",
+	it("resolves the OpenCode Go bucket's target id, selector, and credential_profile", () => {
+		deepStrictEqual(resolveTargetProvenance(OPENCODE_GO, "standard"), {
+			resolved_target: "opencode-go",
+			resolved_harness: "opencode",
+			resolved_selector: "fixture-opencode-go-standard",
+			resolved_credential_profile: "go-profile",
 		});
 	});
 
-	it("resolves the Gemini bucket's target id, selector, and credential_profile", () => {
-		deepStrictEqual(resolveTargetProvenance(ANTIGRAVITY, "standard"), {
-			resolved_target: "antigravity",
-			resolved_harness: "agy",
+	it("resolves the OpenCode Zen bucket's target id, selector, and credential_profile", () => {
+		deepStrictEqual(resolveTargetProvenance(OPENCODE_ZEN, "standard"), {
+			resolved_target: "opencode-zen",
+			resolved_harness: "opencode",
 			resolved_selector: null,
-			resolved_credential_profile: "gemini-profile",
+			resolved_credential_profile: "zen-profile",
 		});
 	});
 
 	it("the two directions never cross — provenance never attributes one bucket's dispatch to the other", () => {
-		const claudeProv = resolveRouteProvenance(ANTIGRAVITY_CLAUDE, "standard");
-		const geminiProv = resolveRouteProvenance(ANTIGRAVITY, "standard");
-		notStrictEqual(claudeProv.resolved_target, geminiProv.resolved_target);
-		notStrictEqual(claudeProv.resolved_selector, geminiProv.resolved_selector);
+		const goProv = resolveRouteProvenance(OPENCODE_GO, "standard");
+		const zenProv = resolveRouteProvenance(OPENCODE_ZEN, "standard");
+		notStrictEqual(goProv.resolved_target, zenProv.resolved_target);
+		notStrictEqual(goProv.resolved_selector, zenProv.resolved_selector);
 		notStrictEqual(
-			claudeProv.resolved_credential_profile,
-			geminiProv.resolved_credential_profile,
+			goProv.resolved_credential_profile,
+			zenProv.resolved_credential_profile,
 		);
-		strictEqual(claudeProv.resolved_target, "antigravity-claude");
-		strictEqual(geminiProv.resolved_target, "antigravity");
+		strictEqual(goProv.resolved_target, "opencode-go");
+		strictEqual(zenProv.resolved_target, "opencode-zen");
 	});
 });

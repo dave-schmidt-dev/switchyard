@@ -242,7 +242,7 @@ test("a routing run stops on the repository refusal cause, not baseline_failed",
 	];
 	for (const { causeCode, errorKind, stopReason } of cases) {
 		const f = fixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: {
 					providerReliability: createProviderReliabilityDiagnostic({
@@ -281,7 +281,7 @@ test("a routing run stops on the repository refusal cause, not baseline_failed",
 
 test("a pre-provider dependency refusal still stops the run as baseline", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({

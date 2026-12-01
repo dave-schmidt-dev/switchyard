@@ -45,7 +45,7 @@ describe("provider reliability record", () => {
 		const agyTargets = SIMPLE_TARGET_ADAPTERS.filter(
 			(adapter) => adapter.harness === "agy",
 		).map((adapter) => adapter.targetId);
-		deepStrictEqual(agyTargets, ["antigravity", "antigravity-claude"]);
+		deepStrictEqual(agyTargets, ["antigravity"]);
 		for (const targetId of agyTargets) {
 			strictEqual(
 				SIMPLE_TARGET_ADAPTERS.find((adapter) => adapter.targetId === targetId)

@@ -135,7 +135,7 @@ after(() => {
 	);
 });
 describe("simple dispatch argument boundary", () => {
-	it("keeps Gemini and Claude Antigravity targets distinct", () => {
+	it("builds the Gemini Antigravity invocation and rejects a Claude selector", () => {
 		const gemini = buildSimpleProviderInvocation(
 			"agy",
 			{
@@ -164,20 +164,6 @@ describe("simple dispatch argument boundary", () => {
 			"--print",
 			"work",
 		]);
-		const claude = buildSimpleProviderInvocation(
-			"agy",
-			{
-				target_id: "antigravity-claude",
-				selector: "claude-sonnet-4-6",
-			},
-			"work",
-			"/tmp/worktree",
-			"antigravity-claude",
-		);
-		strictEqual(
-			claude.args[claude.args.indexOf("--model") + 1],
-			"claude-sonnet-4-6",
-		);
 		throws(() =>
 			buildSimpleProviderInvocation(
 				"agy",

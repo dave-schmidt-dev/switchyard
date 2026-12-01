@@ -39,8 +39,8 @@ const quotaFailure = {
 
 test("a quota exhaustion mid-task summarizes the earlier attempt and its retained partial", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude"],
-		"antigravity-claude": quotaFailure,
+		__targets: ["antigravity"],
+		antigravity: quotaFailure,
 	});
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	// Existing fields are unchanged.
@@ -51,7 +51,7 @@ test("a quota exhaustion mid-task summarizes the earlier attempt and its retaine
 	deepStrictEqual(result.priorAttempts, [
 		{
 			attemptId: result.attempts[0].attemptId,
-			targetId: "antigravity-claude",
+			targetId: "antigravity",
 			terminal: result.attempts[0].terminal,
 			reason: result.attempts[0].reason,
 			failureReason: "provider_exit_nonzero",
@@ -63,8 +63,8 @@ test("a quota exhaustion mid-task summarizes the earlier attempt and its retaine
 
 test("a completed reroute lists only the attempts before the one it reports", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": { status: "failed" },
+		__targets: ["antigravity", "codex"],
+		antigravity: { status: "failed" },
 	});
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
@@ -76,14 +76,14 @@ test("a completed reroute lists only the attempts before the one it reports", as
 			attempt.causeCode,
 			attempt.partialWorktree,
 		]),
-		[["antigravity-claude", "provider_exit_nonzero", null, null]],
+		[["antigravity", "provider_exit_nonzero", null, null]],
 	);
 });
 
 test("a stop on a later attempt lists only the earlier attempts", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": quotaFailure,
+		__targets: ["antigravity", "codex"],
+		antigravity: quotaFailure,
 		codex: {
 			status: "failed",
 			result: {
@@ -98,7 +98,7 @@ test("a stop on a later attempt lists only the earlier attempts", async () => {
 	strictEqual(result.result.targetId, "codex");
 	deepStrictEqual(
 		result.priorAttempts.map((attempt) => attempt.targetId),
-		["antigravity-claude"],
+		["antigravity"],
 	);
 });
 
@@ -111,8 +111,8 @@ test("a single attempt adds no priorAttempts field", async () => {
 
 test("an earlier task's attempts are not this task's prior attempts", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": { status: "failed" },
+		__targets: ["antigravity", "codex"],
+		antigravity: { status: "failed" },
 	});
 	await runSimpleRoutingTask(f.options, f.deps);
 	const second = await runSimpleRoutingTask(
@@ -126,8 +126,8 @@ test("an earlier task's attempts are not this task's prior attempts", async () =
 
 test("the simple CLI result carries the earlier attempts beside the retry's own fields", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude"],
-		"antigravity-claude": quotaFailure,
+		__targets: ["antigravity"],
+		antigravity: quotaFailure,
 	});
 	const routing = await runSimpleRoutingTask(f.options, f.deps);
 	const project = realpathSync(tempDir("prior-attempts-cli-project-"));

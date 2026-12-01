@@ -37,10 +37,9 @@ before(setupHealthFixture);
 after(cleanupHealthFixture);
 
 describe("provider reliability health", () => {
-	it("tracks exact local descriptors across every harness and both AGY targets", async () => {
+	it("tracks exact local descriptors across every harness and both Vibe targets", async () => {
 		const targets = SIMPLE_TARGET_ADAPTERS.map(({ targetId }) => targetId);
 		strictEqual(targets.includes("antigravity"), true);
-		strictEqual(targets.includes("antigravity-claude"), true);
 		const descriptors = targets.map(descriptorFor);
 		strictEqual(descriptors.every(Boolean), true);
 		const events = [];
@@ -94,16 +93,16 @@ describe("provider reliability health", () => {
 			strictEqual(Object.hasOwn(event, "errorKind"), false);
 		}
 		const codex = descriptors.find(({ target_id }) => target_id === "codex");
-		const agyTargets = descriptors.filter(({ target_id }) =>
-			target_id.startsWith("antigravity"),
+		const vibeTargets = descriptors.filter(({ target_id }) =>
+			target_id.startsWith("vibe"),
 		);
 		notStrictEqual(
 			codex.descriptor_identity,
-			agyTargets[0].descriptor_identity,
+			vibeTargets[0].descriptor_identity,
 		);
 		notStrictEqual(
-			agyTargets[0].descriptor_identity,
-			agyTargets[1].descriptor_identity,
+			vibeTargets[0].descriptor_identity,
+			vibeTargets[1].descriptor_identity,
 		);
 
 		const mutated = { ...codex, selector: "forged-selector" };

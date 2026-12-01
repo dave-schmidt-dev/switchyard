@@ -380,7 +380,7 @@ const routeFailure = (context, overrides = {}) => ({
 });
 
 const allFail = {
-	"antigravity-claude": { status: "failed" },
+	antigravity: { status: "failed" },
 	codex: { status: "failed" },
 	vibe: { status: "failed" },
 };
@@ -494,8 +494,8 @@ test("the real engine's second-call route failure is logged and the stop matches
 
 test("a persisted task-local timeout alone reports exhaustionCause task_failures", async () => {
 	const f = routingFixture({
-		__targets: ["antigravity-claude"],
-		"antigravity-claude": {
+		__targets: ["antigravity"],
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -536,7 +536,7 @@ test("lifecycle_unconfirmed stops carry a closed lifecycleCheck", async () => {
 		[{ result: { runId: "simple-other" } }, "run_id"],
 		[{ result: { taskId: "other-task" } }, "task_id"],
 	]) {
-		const f = routingFixture({ "antigravity-claude": override });
+		const f = routingFixture({ antigravity: override });
 		const answer = await runSimpleRoutingTask(f.options, f.deps);
 		strictEqual(answer.stopReason, "lifecycle_unconfirmed", expected);
 		strictEqual(answer.lifecycleCheck, expected);

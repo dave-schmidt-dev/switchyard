@@ -41,7 +41,6 @@ test("every simple target adapter maps to the contract row of the CLI it execs",
 	const expected = {
 		codex: "codex",
 		antigravity: "agy",
-		"antigravity-claude": "agy",
 		"copilot-student": "copilot",
 		"claude-code": "claude",
 		vibe: "vibe",
@@ -76,7 +75,6 @@ test("the canary checks every flag the in-process argv builders emit", () => {
 	assertCovered("codex", codex.args);
 	for (const [targetId, selector] of [
 		["antigravity", "gemini-4-hydrogen-medium"],
-		["antigravity-claude", "claude-sonnet-4-6"],
 	])
 		assertCovered(
 			"agy",

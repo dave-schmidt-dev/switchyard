@@ -109,7 +109,7 @@ describe("simple CLI usage and preflight error detail", () => {
 		strictEqual(capacity.exhaustionCause, "capacity");
 
 		const taskFailures = await runRoutingFixture({
-			"antigravity-claude": { status: "failed" },
+			antigravity: { status: "failed" },
 			codex: { status: "failed" },
 			vibe: { status: "failed" },
 		});
@@ -130,7 +130,7 @@ describe("simple CLI usage and preflight error detail", () => {
 	// stop label never reached the caller at all.
 	it("names the stop label, so a check-setup stop is not read as a provider failure", async () => {
 		const checkSetup = await runRoutingFixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: {
 					providerReliability: createProviderReliabilityDiagnostic({
@@ -150,7 +150,7 @@ describe("simple CLI usage and preflight error detail", () => {
 		strictEqual(checkSetup.attempts.at(-1).reason, "baseline_failed");
 
 		const redBaseline = await runRoutingFixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: {
 					failurePhase: "baseline",

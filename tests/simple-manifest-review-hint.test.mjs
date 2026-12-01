@@ -163,7 +163,7 @@ test("the suggested flag parses back to the exact declared path", () => {
 test("the routing answer the CLI prints keeps the engine hint", async () => {
 	const hint = manifestReviewHint(["package.json"]);
 	const f = routingFixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({

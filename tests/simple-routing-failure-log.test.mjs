@@ -81,7 +81,7 @@ test("fractional lower bounds exclude the preceding stored millisecond", () => {
 
 test("a soft failure followed by success writes exactly one attempt record", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failureReason: "check_failed",
@@ -100,7 +100,7 @@ test("a soft failure followed by success writes exactly one attempt record", asy
 	strictEqual(record.schemaVersion, 1);
 	strictEqual(record.project, f.options.projectPath);
 	strictEqual(record.routingRunId, "run-1");
-	strictEqual(record.targetId, "antigravity-claude");
+	strictEqual(record.targetId, "antigravity");
 	strictEqual(record.capability, "standard");
 	strictEqual(record.severity, "soft");
 	strictEqual(record.reason, "check_failed");
@@ -120,7 +120,7 @@ test("a soft failure followed by success writes exactly one attempt record", asy
 
 test("a hard failure writes one attempt record and one stop record", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -146,7 +146,7 @@ test("a hard failure writes one attempt record and one stop record", async () =>
 	strictEqual(records[0].phase, "cleanup");
 	strictEqual(records[1].recordType, "stop");
 	strictEqual(records[1].stopReason, "unsafe_failure");
-	strictEqual(records[1].targetId, "antigravity-claude");
+	strictEqual(records[1].targetId, "antigravity");
 	strictEqual(records[1].attemptId, records[0].attemptId);
 	strictEqual(records[1].runId, records[0].runId);
 	strictEqual(records[1].taskId, records[0].taskId);
@@ -162,7 +162,7 @@ test("a hard failure writes one attempt record and one stop record", async () =>
 // routing state stays version 1 and the target is still not blamed.
 test("a check-setup stop logs the engine reason and setup evidence", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -210,7 +210,7 @@ test("malformed git-control evidence is omitted from routing state and failure l
 		{ kind: "added", area: "provider_path" },
 	]) {
 		const f = fixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: {
 					failureReason: "unsafe_diff",
@@ -243,7 +243,7 @@ test("a full success writes no failure records", async () => {
 
 test("exhaustion writes one stop record carrying the exhaustion cause", async () => {
 	const f = fixture({
-		"antigravity-claude": { status: "failed" },
+		antigravity: { status: "failed" },
 		codex: { status: "failed" },
 		vibe: { status: "failed" },
 	});
@@ -269,7 +269,7 @@ for (const [name, sinkThrows] of [
 ])
 	test(name, async () => {
 		const overrides = {
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: {
 					errorKind: "cleanup_failed",
@@ -340,7 +340,7 @@ test("a throwing warning sink leaves a generated-ID route unchanged", async () =
 
 test("a guard answer on a later dispatch logs nothing new", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			retained: true,
 			result: {
@@ -365,7 +365,7 @@ test("a guard answer on a later dispatch logs nothing new", async () => {
 // instead of an unclassified `execution_failed` / `unknown` pair.
 test("a diff-capture failure logs the closed diff_capture_failed cause", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -397,7 +397,7 @@ test("a diff-capture failure logs the closed diff_capture_failed cause", async (
 // the routing log, not only in run.json.
 test("an integration_state_unknown refusal logs the unknown metadata step", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({

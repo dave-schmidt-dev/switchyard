@@ -26,21 +26,21 @@ __resetRosterCacheForTests();
 
 test("waterfall excludes failed targets across calls while success is reusable", async () => {
 	const f = fixture({
-		"antigravity-claude": { status: "failed" },
+		antigravity: { status: "failed" },
 		codex: { status: "failed" },
 	});
 	const first = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(first.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex", "vibe"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex", "vibe"]);
 	await runSimpleRoutingTask(f.options, f.deps);
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex", "vibe", "vibe"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex", "vibe", "vibe"]);
 	f.options.routingRunId = "run-2";
 	await runSimpleRoutingTask(f.options, f.deps);
-	strictEqual(f.calls[4], "antigravity-claude");
+	strictEqual(f.calls[4], "antigravity");
 });
 test("exhaustion never latches; actual acknowledgement makes subsequent call zero engine/router", async () => {
 	const f = fixture({
-		"antigravity-claude": { status: "failed" },
+		antigravity: { status: "failed" },
 		codex: { status: "failed" },
 		vibe: { status: "failed" },
 	});
@@ -77,14 +77,14 @@ test("unknown lifecycle and mismatched durable result stop; a retained partial c
 		{ record: { projectPath: "/wrong" } },
 	]) {
 		const f = fixture({
-			"antigravity-claude": { status: "failed", ...behavior },
+			antigravity: { status: "failed", ...behavior },
 		});
 		const result = await runSimpleRoutingTask(f.options, f.deps);
 		strictEqual(result.direction, "stop");
 		strictEqual(f.calls.length, 1);
 	}
 	const retained = fixture({
-		"antigravity-claude": { status: "failed", retained: true },
+		antigravity: { status: "failed", retained: true },
 	});
 	const continued = await runSimpleRoutingTask(retained.options, retained.deps);
 	strictEqual(continued.direction, "complete");
@@ -95,7 +95,7 @@ test("unknown lifecycle and mismatched durable result stop; a retained partial c
 	strictEqual(retained.calls.length, 2);
 	// permission_denied is unrecognized → soft/execution_failed → continues to next target
 	const f2 = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: { errorKind: "permission_denied" },
 		},
@@ -139,8 +139,8 @@ test("pending crash stops before any engine and signals/deadline cannot renew", 
 	);
 });
 test("failed pin is never reused and pre-route input failures do not invoke router", async () => {
-	const f = fixture({ "antigravity-claude": { status: "failed" } });
-	f.options.onlyProviders = ["antigravity-claude"];
+	const f = fixture({ antigravity: { status: "failed" } });
+	f.options.onlyProviders = ["antigravity"];
 	strictEqual(
 		(await runSimpleRoutingTask(f.options, f.deps)).direction,
 		"stop",
@@ -172,7 +172,7 @@ test("failed pin is never reused and pre-route input failures do not invoke rout
 });
 test("baseline failure stops without marking the target failed for the run", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failurePhase: "baseline",
@@ -184,7 +184,7 @@ test("baseline failure stops without marking the target failed for the run", asy
 	const outcome = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(outcome.direction, "stop");
 	strictEqual(outcome.stopReason, "baseline_failed");
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 	const state = readRoutingRunState(f.options.projectPath, "run-1", {
 		stateRoot: f.deps.stateRoot,
 	});
@@ -195,7 +195,7 @@ test("baseline failure stops without marking the target failed for the run", asy
 });
 test("allocation and terminal durability failure stop before reroute", async () => {
 	for (const failAt of [1, 2]) {
-		const f = fixture({ "antigravity-claude": { status: "failed" } });
+		const f = fixture({ antigravity: { status: "failed" } });
 		let commits = 0;
 		f.deps.openRoutingRun = (...args) => {
 			const h = openRoutingRun(...args);
@@ -222,27 +222,27 @@ test("allocation and terminal durability failure stop before reroute", async () 
 });
 test("production router uses tier1 roster order when pace is unknown, tier2 headroom, quota and descriptor gates", async () => {
 	const f = fixture({
-		"antigravity-claude": { status: "failed" },
+		antigravity: { status: "failed" },
 		codex: { status: "failed" },
-		__targets: ["antigravity-claude", "codex", "vibe", "copilot-student"],
+		__targets: ["antigravity", "codex", "vibe", "copilot-student"],
 	});
 	const roster = withDispatchQualifiedDescriptors(
 		JSON.parse(
 			readFileSync(new URL("./fixtures/roster.fixture.json", import.meta.url)),
 		),
 	);
-	const claude = structuredClone(roster.targets.antigravity);
-	claude.snapshot_name = "Antigravity (Claude)";
-	claude.implementor_priority = 1;
+	const agy = structuredClone(roster.targets.antigravity);
+	agy.snapshot_name = "Antigravity";
+	agy.implementor_priority = 1;
 	roster.targets = {
-		"antigravity-claude": claude,
+		antigravity: agy,
 		codex: { ...roster.targets.codex, implementor_priority: 1 },
 		"copilot-student": {
 			...roster.targets["copilot-student"],
 			implementor_priority: 2,
 		},
 		vibe: {
-			...structuredClone(claude),
+			...structuredClone(agy),
 			snapshot_name: "Vibe",
 			implementor_priority: 2,
 		},
@@ -269,7 +269,7 @@ test("production router uses tier1 roster order when pace is unknown, tier2 head
 					{ name: "Vibe", ok: true, windows: [{ percent_left: 90 }] },
 					{ name: "codex", ok: true, windows: [{ percent_left: 99 }] },
 					{
-						name: "Antigravity (Claude)",
+						name: "Antigravity",
 						ok: true,
 						windows: [{ percent_left: 10 }],
 					},
@@ -287,7 +287,7 @@ test("production router uses tier1 roster order when pace is unknown, tier2 head
 			(await runSimpleRoutingTask(f.options, f.deps)).direction,
 			"complete",
 		);
-		deepStrictEqual(f.calls, ["antigravity-claude", "codex", "vibe"]);
+		deepStrictEqual(f.calls, ["antigravity", "codex", "vibe"]);
 		f.calls.length = 0;
 		f.options.routingRunId = "fresh";
 		snapshotRead.snapshot.providers[0].windows[0].percent_left = 0;
@@ -296,7 +296,7 @@ test("production router uses tier1 roster order when pace is unknown, tier2 head
 			(await runSimpleRoutingTask(f.options, f.deps)).direction,
 			"native_required",
 		);
-		deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+		deepStrictEqual(f.calls, ["antigravity", "codex"]);
 		f.calls.length = 0;
 		f.options.routingRunId = "headroom";
 		snapshotRead.snapshot.providers[0].windows[0].percent_left = 99;
@@ -305,11 +305,7 @@ test("production router uses tier1 roster order when pace is unknown, tier2 head
 			(await runSimpleRoutingTask(f.options, f.deps)).direction,
 			"complete",
 		);
-		deepStrictEqual(f.calls, [
-			"antigravity-claude",
-			"codex",
-			"copilot-student",
-		]);
+		deepStrictEqual(f.calls, ["antigravity", "codex", "copilot-student"]);
 		f.calls.length = 0;
 		f.options.routingRunId = "descriptor";
 		f.deps.route = (input) =>
@@ -323,7 +319,7 @@ test("production router uses tier1 roster order when pace is unknown, tier2 head
 			(await runSimpleRoutingTask(f.options, f.deps)).direction,
 			"complete",
 		);
-		deepStrictEqual(f.calls, ["antigravity-claude", "codex", "vibe"]);
+		deepStrictEqual(f.calls, ["antigravity", "codex", "vibe"]);
 	} finally {
 		if (previous === undefined) delete process.env.SWITCHYARD_ROSTER_PATH;
 		else process.env.SWITCHYARD_ROSTER_PATH = previous;
@@ -334,7 +330,7 @@ test("production router uses tier1 roster order when pace is unknown, tier2 head
 test("target funding rejection advances locally without poisoning failure memory", async () => {
 	const f = fixture();
 	f.deps.assertFundedRoute = (id) => {
-		if (id === "antigravity-claude")
+		if (id === "antigravity")
 			throw Object.assign(new Error("unverified"), {
 				code: "included_usage_unverified",
 			});
@@ -412,7 +408,7 @@ for (const causeCode of [
 			phase: "provider",
 		});
 		const f = fixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: {
 					providerReliability: diagnostic,
@@ -447,7 +443,7 @@ for (const causeCode of [
 }
 test("typed unknown retry excludes immediately, shares logical task and allows target in a later call", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -459,17 +455,12 @@ test("typed unknown retry excludes immediately, shares logical task and allows t
 	});
 	const first = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(first.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 	deepStrictEqual(first.failedTargetIds, []);
 	strictEqual(new Set(first.attempts.map((a) => a.taskId)).size, 1);
 	strictEqual(new Set(first.attempts.map((a) => a.attemptId)).size, 2);
 	await runSimpleRoutingTask(f.options, f.deps);
-	deepStrictEqual(f.calls, [
-		"antigravity-claude",
-		"codex",
-		"antigravity-claude",
-		"codex",
-	]);
+	deepStrictEqual(f.calls, ["antigravity", "codex", "antigravity", "codex"]);
 });
 test("typed provider blame requires identity-matched trusted durable provenance", async () => {
 	const providerReliability = createProviderReliabilityDiagnostic({
@@ -478,7 +469,7 @@ test("typed provider blame requires identity-matched trusted durable provenance"
 	});
 	for (const trusted of [true, false]) {
 		const f = fixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: { providerReliability },
 				record: {
@@ -495,10 +486,7 @@ test("typed provider blame requires identity-matched trusted durable provenance"
 		});
 		const result = await runSimpleRoutingTask(f.options, f.deps);
 		strictEqual(result.direction, "complete");
-		deepStrictEqual(
-			result.failedTargetIds,
-			trusted ? ["antigravity-claude"] : [],
-		);
+		deepStrictEqual(result.failedTargetIds, trusted ? ["antigravity"] : []);
 	}
 });
 
@@ -508,7 +496,7 @@ test("trusted typed provider cause without a started writer never enters provide
 		phase: "provider",
 	});
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: { providerReliability },
 			record: {
@@ -537,7 +525,7 @@ test("trusted typed provider cause without a started writer never enters provide
 	strictEqual(result.attempts[0].terminal, "skipped");
 	strictEqual(result.attempts[0].reason, "execution_failed");
 	deepStrictEqual(result.failedTargetIds, []);
-	strictEqual(f.calls[0], "antigravity-claude");
+	strictEqual(f.calls[0], "antigravity");
 	strictEqual(f.calls.length, 2);
 	deepStrictEqual(
 		readRoutingRunState(f.options.projectPath, f.options.routingRunId, {
@@ -559,15 +547,15 @@ test("provider deadline timeout records skipped and stays excluded only for its 
 		},
 	};
 	const f = fixture({
-		"antigravity-claude": timeout,
+		antigravity: timeout,
 		codex: { status: "succeeded" },
 	});
 	f.options.taskId = "timeout-task";
 	const first = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(first.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 	const timedOut = first.attempts.find(
-		(attempt) => attempt.targetId === "antigravity-claude",
+		(attempt) => attempt.targetId === "antigravity",
 	);
 	strictEqual(timedOut.terminal, "skipped");
 	strictEqual(timedOut.reason, "execution_failed");
@@ -576,19 +564,19 @@ test("provider deadline timeout records skipped and stays excluded only for its 
 	// The same logical task must not route to the timed-out target again.
 	const replay = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(replay.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex", "codex"]);
 
 	// A different task in the same routing run may still route to it.
 	f.options.taskId = "other-task";
 	const other = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(other.direction, "complete");
-	strictEqual(f.calls[3], "antigravity-claude");
+	strictEqual(f.calls[3], "antigravity");
 	deepStrictEqual(f.calls.slice(4), ["codex"]);
 });
 
 test("untyped deadline failureReason also records skipped", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failureReason: "provider_deadline_exceeded",
@@ -603,7 +591,7 @@ test("untyped deadline failureReason also records skipped", async () => {
 	strictEqual(result.direction, "complete");
 	strictEqual(result.attempts[0].terminal, "skipped");
 	deepStrictEqual(result.failedTargetIds, []);
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 });
 
 test("memory-eligible provider exit stays failed and excluded run-wide", async () => {
@@ -613,7 +601,7 @@ test("memory-eligible provider exit stays failed and excluded run-wide", async (
 		exitCode: 76,
 	});
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: { providerReliability },
 			record: {
@@ -633,19 +621,19 @@ test("memory-eligible provider exit stays failed and excluded run-wide", async (
 	const first = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(first.direction, "complete");
 	const failed = first.attempts.find(
-		(attempt) => attempt.targetId === "antigravity-claude",
+		(attempt) => attempt.targetId === "antigravity",
 	);
 	strictEqual(failed.terminal, "failed");
-	deepStrictEqual(first.failedTargetIds, ["antigravity-claude"]);
+	deepStrictEqual(first.failedTargetIds, ["antigravity"]);
 	const replay = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(replay.direction, "complete");
-	deepStrictEqual(replay.failedTargetIds, ["antigravity-claude"]);
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex", "codex"]);
+	deepStrictEqual(replay.failedTargetIds, ["antigravity"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex", "codex"]);
 });
 
 test("pinned target timed out for this task stops as pinned_target_failed", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -657,7 +645,7 @@ test("pinned target timed out for this task stops as pinned_target_failed", asyn
 		},
 	});
 	f.options.taskId = "pinned-timeout";
-	f.options.onlyProviders = ["antigravity-claude"];
+	f.options.onlyProviders = ["antigravity"];
 	const first = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(first.direction, "stop");
 	strictEqual(first.attempts[0].terminal, "skipped");
@@ -685,7 +673,7 @@ test("typed diagnostic identity ignores key order while preserving mismatched ev
 			).reverse(),
 		);
 		const f = fixture({
-			"antigravity-claude": {
+			antigravity: {
 				status: "failed",
 				result: { providerReliability: evidence },
 				record: {
@@ -709,10 +697,7 @@ test("typed diagnostic identity ignores key order while preserving mismatched ev
 		);
 		strictEqual(result.result.accountability.providerMemoryEligible, !mismatch);
 		strictEqual(result.attempts[0].terminal, mismatch ? "skipped" : "failed");
-		deepStrictEqual(
-			result.failedTargetIds,
-			mismatch ? [] : ["antigravity-claude"],
-		);
+		deepStrictEqual(result.failedTargetIds, mismatch ? [] : ["antigravity"]);
 	}
 });
 

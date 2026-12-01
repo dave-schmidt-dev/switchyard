@@ -69,7 +69,6 @@ function fixtureRoster() {
 				["standard", "opencode-go/deepseek-v4.1-flash", "max"],
 			],
 		],
-		["antigravity-claude", "agy", [["standard", "claude-sonnet-4-6", null]]],
 	];
 	const roster = { schema_version: 1, models: {}, targets: {} };
 	for (const [targetId, harness, slots] of definitions) {
@@ -213,7 +212,7 @@ function mockDispatcher(roster, { wrong = false, cleanup = true } = {}) {
 	};
 }
 
-test("offline inventory preserves all seven harnesses, eight targets, and 17 slots", () => {
+test("offline inventory preserves all seven harnesses, seven targets, and 16 slots", () => {
 	const roster = fixtureRoster();
 	roster.targets.disabled = {
 		enabled: false,
@@ -227,8 +226,8 @@ test("offline inventory preserves all seven harnesses, eight targets, and 17 slo
 		status: "active",
 	};
 	const inventory = enumerateQualificationTargets(roster);
-	assert.equal(inventory.enabledTargetCount, 8);
-	assert.equal(inventory.configuredSlotCount, 17);
+	assert.equal(inventory.enabledTargetCount, 7);
+	assert.equal(inventory.configuredSlotCount, 16);
 	assert.equal(
 		new Set(inventory.enabledTargets.map((item) => item.harness)).size,
 		7,
@@ -294,7 +293,7 @@ test("synthetic qualification verifies the exact descriptor and contained behavi
 		assert.equal(result.verification.cleanupVerified, true);
 		assert.equal(result.promotion, "none");
 	}
-	assert.equal(qualified, 12);
+	assert.equal(qualified, 11);
 });
 
 test("behavior failure and unconfirmed cleanup fail closed and retain owned scratch", async () => {

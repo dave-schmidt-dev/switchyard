@@ -110,7 +110,6 @@ test("every simple target that execs a CLI has exactly one contract row", () => 
 	for (const target of [
 		"codex",
 		"antigravity",
-		"antigravity-claude",
 		"copilot-student",
 		"claude-code",
 		"vibe",

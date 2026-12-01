@@ -31,31 +31,11 @@ const previousEnv = Object.fromEntries(
 );
 let snapshotPath;
 
-/** The shared roster fixture plus the two adapter targets it lacks. */
+/** The shared roster fixture plus the adapter target it lacks. */
 function writeRoster(dir) {
 	const roster = JSON.parse(
 		readFileSync(new URL("./fixtures/roster.fixture.json", import.meta.url)),
 	);
-	roster.models["fixture/agy-claude-high"] = {
-		selector: "claude-sonnet-4-6",
-		base_model: "claude-sonnet-4-6",
-		model_provider: "fixture",
-		status: "active",
-	};
-	roster.targets["antigravity-claude"] = {
-		harness: "agy",
-		snapshot_name: "Antigravity (Claude)",
-		credential_profile: "default",
-		enabled: true,
-		technical_ceiling: "high",
-		implementor_priority: 1,
-		qualifications: { "claude-sonnet-4-6": { status: "qualified" } },
-		slots: {
-			low: [],
-			standard: [],
-			high: [{ model_ref: "fixture/agy-claude-high", priority: 1 }],
-		},
-	};
 	roster.targets["vibe-code"] = {
 		...structuredClone(roster.targets.vibe),
 		snapshot_name: "Vibe Code",
@@ -99,8 +79,7 @@ after(() => {
 });
 
 function highFixture(options = {}) {
-	// Antigravity (Claude) is the only high-capable tier target, and it has no
-	// usage snapshot entry.
+	// No tier target is high-capable here, so a high request has no route.
 	writeSnapshot([
 		{ name: "antigravity", ok: true, windows: [window(80)] },
 		{ name: "copilot-student", ok: true, windows: [window(80)] },
@@ -140,19 +119,13 @@ test("a --capability high no-route result names every considered target with its
 	deepStrictEqual(f.calls, []);
 	strictEqual(result.routeEvidence.selectedTargetId, null);
 	deepStrictEqual(reasons(result), {
-		// The router still evaluates the Antigravity snapshot entry, which
-		// shares its harness with the offered Antigravity (Claude).
-		antigravity: [
-			"invocation_descriptor_unavailable",
-			"below_required_capability",
-		],
+		antigravity: ["invocation_descriptor_unavailable"],
 		"copilot-student": ["invocation_descriptor_unavailable"],
 		"opencode-go": ["invocation_descriptor_unavailable"],
 		vibe: ["below_required_capability"],
 		"vibe-code": ["below_required_capability"],
 		"claude-code": ["pin_required"],
 		codex: ["tier_excluded"],
-		"antigravity-claude": ["not_in_usage_snapshot"],
 	});
 	// Every adapter target is named; none only as a removal artifact.
 	deepStrictEqual(
@@ -179,7 +152,6 @@ test("a router without evidence still leaves no considered target unnamed", asyn
 	deepStrictEqual(f.calls, []);
 	const named = reasons(result);
 	// An injected router keeps every target in the implementor tier.
-	deepStrictEqual(named["antigravity-claude"], ["not_evaluated"]);
 	deepStrictEqual(named.codex, ["not_evaluated"]);
 	deepStrictEqual(named["claude-code"], ["pin_required"]);
 	deepStrictEqual(
@@ -202,6 +174,8 @@ const fillerReasons = [
 	"not_configured",
 	"no_valid_windows",
 	"accounting_bucket_unavailable",
+	"qualification_superseded",
+	"qualification_invalid",
 ];
 function healthBoundRouter(fillerCount) {
 	const filler = fillerReasons

@@ -143,7 +143,6 @@ export function readRosterTargetOrder() {
 export const QUALIFIED_PROVIDERS = Object.freeze([
 	"codex",
 	"antigravity",
-	"antigravity-claude",
 	"claude-code",
 	"copilot-student",
 	"cursor-pro",

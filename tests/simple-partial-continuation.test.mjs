@@ -411,7 +411,7 @@ describe("routing waterfall continuation", () => {
 		removes = true,
 	}) {
 		const f = fixture({
-			"antigravity-claude": { status: "failed", retained: true },
+			antigravity: { status: "failed", retained: true },
 			codex: second,
 		});
 		f.options.dirtyOverlay = false;

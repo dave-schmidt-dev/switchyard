@@ -7,15 +7,15 @@
 			"model_provider": "fixture",
 			"status": "active"
 		},
-		"fixture/agy-claude-standard": {
-			"selector": "fixture-agy-claude-standard",
-			"base_model": "fixture-agy-claude-standard",
+		"fixture/opencode-go-standard": {
+			"selector": "fixture-opencode-go-standard",
+			"base_model": "fixture-opencode-go-standard",
 			"model_provider": "fixture",
 			"status": "active"
 		},
-		"fixture/agy-gemini-standard": {
-			"selector": "fixture-agy-gemini-standard",
-			"base_model": "fixture-agy-gemini-standard",
+		"fixture/opencode-zen-standard": {
+			"selector": "fixture-opencode-zen-standard",
+			"base_model": "fixture-opencode-zen-standard",
 			"model_provider": "fixture",
 			"status": "active"
 		}
@@ -35,36 +35,36 @@
 				"high": []
 			}
 		},
-		"antigravity-claude": {
-			"harness": "agy",
-			"snapshot_name": "Antigravity (Claude)",
-			"credential_profile": "claude-profile",
+		"opencode-go": {
+			"harness": "opencode",
+			"snapshot_name": "OpenCode Go",
+			"credential_profile": "go-profile",
 			"enabled": true,
 			"technical_ceiling": "standard",
 			"qualifications": {
-				"fixture-agy-claude-standard": { "status": "qualified" }
+				"fixture-opencode-go-standard": { "status": "qualified" }
 			},
 			"slots": {
 				"low": [],
 				"standard": [
-					{ "model_ref": "fixture/agy-claude-standard", "priority": 1 }
+					{ "model_ref": "fixture/opencode-go-standard", "priority": 1 }
 				],
 				"high": []
 			}
 		},
-		"antigravity": {
-			"harness": "agy",
-			"snapshot_name": "Antigravity",
-			"credential_profile": "gemini-profile",
+		"opencode-zen": {
+			"harness": "opencode",
+			"snapshot_name": "OpenCode Zen",
+			"credential_profile": "zen-profile",
 			"enabled": false,
 			"technical_ceiling": "standard",
 			"qualifications": {
-				"fixture-agy-gemini-standard": { "status": "qualified" }
+				"fixture-opencode-zen-standard": { "status": "qualified" }
 			},
 			"slots": {
 				"low": [],
 				"standard": [
-					{ "model_ref": "fixture/agy-gemini-standard", "priority": 1 }
+					{ "model_ref": "fixture/opencode-zen-standard", "priority": 1 }
 				],
 				"high": []
 			}

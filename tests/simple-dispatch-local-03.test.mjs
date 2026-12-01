@@ -209,11 +209,6 @@ describe("simple local execution path", () => {
 				harnessKey: "agy",
 				ambiguous: false,
 			},
-			"antigravity-claude": {
-				targetId: "antigravity-claude",
-				harnessKey: "agy",
-				ambiguous: false,
-			},
 			"copilot-student": {
 				targetId: "copilot-student",
 				harnessKey: "copilot",

@@ -22,17 +22,17 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const FIXTURE_PATH = resolve(
 	__dirname,
 	"fixtures",
-	"roster.dual-agy.fixture.json",
+	"roster.dual-opencode.fixture.json",
 );
-const ANTIGRAVITY = "Antigravity";
-const ANTIGRAVITY_CLAUDE = "Antigravity (Claude)";
+const OPENCODE_ZEN = "OpenCode Zen";
+const OPENCODE_GO = "OpenCode Go";
 const SNAPSHOT_PATH = join(
 	tmpdir(),
-	`switchyard-dual-agy-${process.pid}-${randomUUID()}.json`,
+	`switchyard-dual-opencode-${process.pid}-${randomUUID()}.json`,
 );
 const QUALIFIED_FIXTURE_PATH = join(
 	tmpdir(),
-	`switchyard-dual-agy-qualified-${process.pid}-${randomUUID()}.json`,
+	`switchyard-dual-opencode-qualified-${process.pid}-${randomUUID()}.json`,
 );
 const previousRosterPath = process.env.SWITCHYARD_ROSTER_PATH;
 function withDispatchQualifiedDescriptors(roster) {
@@ -112,126 +112,124 @@ function removeSnapshot() {
 		// ignore
 	}
 }
-describe("capability gate functions resolve each agy target INDEPENDENTLY (C.5/C.6)", () => {
+describe("capability gate functions resolve each opencode target INDEPENDENTLY (C.5/C.6)", () => {
 	it("getModelForCapability returns the CORRECT target's selector for each snapshot name", () => {
 		strictEqual(
-			getModelForCapability(ANTIGRAVITY_CLAUDE, "standard"),
-			"fixture-agy-claude-standard",
+			getModelForCapability(OPENCODE_GO, "standard"),
+			"fixture-opencode-go-standard",
 		);
-		strictEqual(getModelForCapability(ANTIGRAVITY, "standard"), null);
+		strictEqual(getModelForCapability(OPENCODE_ZEN, "standard"), null);
 		notStrictEqual(
-			getModelForCapability(ANTIGRAVITY_CLAUDE, "standard"),
-			getModelForCapability(ANTIGRAVITY, "standard"),
-			"the two agy-harness targets must never collapse to the same model",
+			getModelForCapability(OPENCODE_GO, "standard"),
+			getModelForCapability(OPENCODE_ZEN, "standard"),
+			"the two opencode-harness targets must never collapse to the same model",
 		);
 	});
 
 	it("getRightSizedModel is consistent with getModelForCapability for both targets", () => {
 		strictEqual(
-			getRightSizedModel(ANTIGRAVITY_CLAUDE, "standard"),
-			"fixture-agy-claude-standard",
+			getRightSizedModel(OPENCODE_GO, "standard"),
+			"fixture-opencode-go-standard",
 		);
-		strictEqual(getRightSizedModel(ANTIGRAVITY, "standard"), null);
+		strictEqual(getRightSizedModel(OPENCODE_ZEN, "standard"), null);
 	});
 
 	it("getCapabilityClass / passesCapabilityFilter reflect each target's OWN technical_ceiling", () => {
-		strictEqual(getCapabilityClass(ANTIGRAVITY_CLAUDE), "standard");
-		strictEqual(getCapabilityClass(ANTIGRAVITY), null);
-		strictEqual(passesCapabilityFilter(ANTIGRAVITY_CLAUDE, "standard"), true);
-		strictEqual(passesCapabilityFilter(ANTIGRAVITY, "standard"), false);
+		strictEqual(getCapabilityClass(OPENCODE_GO), "standard");
+		strictEqual(getCapabilityClass(OPENCODE_ZEN), null);
+		strictEqual(passesCapabilityFilter(OPENCODE_GO, "standard"), true);
+		strictEqual(passesCapabilityFilter(OPENCODE_ZEN, "standard"), false);
 		// Neither target's fixture qualifies a high slot -> both fail high.
-		strictEqual(passesCapabilityFilter(ANTIGRAVITY_CLAUDE, "high"), false);
-		strictEqual(passesCapabilityFilter(ANTIGRAVITY, "high"), false);
+		strictEqual(passesCapabilityFilter(OPENCODE_GO, "high"), false);
+		strictEqual(passesCapabilityFilter(OPENCODE_ZEN, "high"), false);
 	});
 
 	it("PROVIDER_CAPABILITIES stays harness-keyed (no snapshot_name pollution of Object.keys)", () => {
 		// Task C.5 must NOT fix this by adding snapshot-name keys directly onto
 		// the harness-keyed PROVIDER_CAPABILITIES table: router/index.mjs's blind
 		// fallback reads Object.keys(PROVIDER_CAPABILITIES) directly (line ~135)
-		// to build its candidate order, and that list must contain "agy" exactly
-		// once, not once per agy-harness target. Disambiguation must live in a
+		// to build its candidate order, and that list must contain "opencode" exactly
+		// once, not once per opencode-harness target. Disambiguation must live in a
 		// path getCapabilityClass/getModelForCapability consult BEFORE falling back to
 		// the harness-keyed table, not in the table's own key set.
 		const keys = Object.keys(PROVIDER_CAPABILITIES);
-		const agyCount = keys.filter((k) => k === "agy").length;
-		strictEqual(agyCount, 1, `expected exactly one "agy" key, got: ${keys}`);
+		const opencodeCount = keys.filter((k) => k === "opencode").length;
+		strictEqual(
+			opencodeCount,
+			1,
+			`expected exactly one "opencode" key, got: ${keys}`,
+		);
 		ok(
-			!keys.includes(ANTIGRAVITY) && !keys.includes(ANTIGRAVITY_CLAUDE),
+			!keys.includes(OPENCODE_ZEN) && !keys.includes(OPENCODE_GO),
 			`PROVIDER_CAPABILITIES keys must not include raw snapshot names, got: ${keys}`,
 		);
 	});
 });
-describe("route() gives each agy target independent candidacy (C.5/C.6)", () => {
-	it("routes to the Claude bucket's model when it has the most headroom", () => {
+describe("route() gives each opencode target independent candidacy (C.5/C.6)", () => {
+	it("routes to the OpenCode Go bucket's model when it has the most headroom", () => {
 		writeSnapshot([
 			{
-				name: ANTIGRAVITY_CLAUDE,
+				name: OPENCODE_GO,
 				ok: true,
 				windows: [{ percent_left: 90, pace_delta: 0 }],
 			},
 			{
-				name: ANTIGRAVITY,
+				name: OPENCODE_ZEN,
 				ok: true,
 				windows: [{ percent_left: 40, pace_delta: 0 }],
 			},
 		]);
 		const result = route({ requiredCapability: "standard" });
-		strictEqual(result.provider, ANTIGRAVITY_CLAUDE);
-		strictEqual(result.model, "fixture-agy-claude-standard");
-		strictEqual(result.resolvedTargetId, "antigravity-claude");
+		strictEqual(result.provider, OPENCODE_GO);
+		strictEqual(result.model, "fixture-opencode-go-standard");
+		strictEqual(result.resolvedTargetId, "opencode-go");
 	});
 
-	it("does not route to the Gemini bucket even when it has the most headroom", () => {
+	it("does not route to the OpenCode Zen bucket even when it has the most headroom", () => {
 		writeSnapshot([
 			{
-				name: ANTIGRAVITY_CLAUDE,
+				name: OPENCODE_GO,
 				ok: true,
 				windows: [{ percent_left: 30, pace_delta: 0 }],
 			},
 			{
-				name: ANTIGRAVITY,
+				name: OPENCODE_ZEN,
 				ok: true,
 				windows: [{ percent_left: 95, pace_delta: 0 }],
 			},
 		]);
 		const result = route({ requiredCapability: "standard" });
-		strictEqual(result.provider, ANTIGRAVITY_CLAUDE);
-		strictEqual(result.model, "fixture-agy-claude-standard");
-		strictEqual(result.resolvedTargetId, "antigravity-claude");
+		strictEqual(result.provider, OPENCODE_GO);
+		strictEqual(result.model, "fixture-opencode-go-standard");
+		strictEqual(result.resolvedTargetId, "opencode-go");
 	});
 
-	it("an explicitly named Gemini snapshot is skipped without same-harness fallback", () => {
-		// The disabled exact target is diagnosed, but the enabled Claude target
+	it("an explicitly named OpenCode Zen snapshot is skipped without same-harness fallback", () => {
+		// The disabled exact target is diagnosed, but the enabled OpenCode Go target
 		// remains the sole automatic candidate.
 		writeSnapshot([
 			{
-				name: ANTIGRAVITY_CLAUDE,
+				name: OPENCODE_GO,
 				ok: true,
 				windows: [{ percent_left: 50, pace_delta: 0 }],
 			},
 			{
-				name: ANTIGRAVITY,
+				name: OPENCODE_ZEN,
 				ok: true,
 				windows: [{ percent_left: 50, pace_delta: 0 }],
 			},
 		]);
 		const result = route({ requiredCapability: "standard" });
-		const mentionsClaude = result.log.some((line) =>
-			line.includes(ANTIGRAVITY_CLAUDE),
+		const mentionsGo = result.log.some((line) => line.includes(OPENCODE_GO));
+		const mentionsZen = result.log.some(
+			(line) => line.includes(OPENCODE_ZEN) && !line.includes(OPENCODE_GO),
 		);
-		const mentionsGemini = result.log.some(
-			(line) =>
-				line.includes(ANTIGRAVITY) && !line.includes(ANTIGRAVITY_CLAUDE),
-		);
-		ok(
-			mentionsClaude,
-			`expected log to mention ${ANTIGRAVITY_CLAUDE}: ${result.log}`,
-		);
-		ok(mentionsGemini, `expected log to mention ${ANTIGRAVITY}: ${result.log}`);
-		strictEqual(result.provider, ANTIGRAVITY_CLAUDE);
+		ok(mentionsGo, `expected log to mention ${OPENCODE_GO}: ${result.log}`);
+		ok(mentionsZen, `expected log to mention ${OPENCODE_ZEN}: ${result.log}`);
+		strictEqual(result.provider, OPENCODE_GO);
 	});
 
-	it("blind fallback keeps the enabled agy target in the candidate order", () => {
+	it("blind fallback keeps the enabled opencode target in the candidate order", () => {
 		removeSnapshot();
 		const result = route({ requiredCapability: "standard" });
 		ok(
@@ -245,30 +243,30 @@ describe("route() gives each agy target independent candidacy (C.5/C.6)", () => 
 		strictEqual(result.provider, "claude");
 		strictEqual(result.resolvedTargetId, "claude-code");
 		ok(
-			blindLine.includes("agy"),
-			`expected agy in blind candidates, got: ${blindLine}`,
+			blindLine.includes("opencode"),
+			`expected opencode in blind candidates, got: ${blindLine}`,
 		);
 	});
 
-	it("plain agy resolves to the separately enabled Claude target", () => {
-		strictEqual(resolveTargetIdentity("agy").ambiguous, false);
-		strictEqual(resolveTargetIdentity("agy").targetId, "antigravity-claude");
+	it("plain opencode resolves to the separately enabled OpenCode Go target", () => {
+		strictEqual(resolveTargetIdentity("opencode").ambiguous, false);
+		strictEqual(resolveTargetIdentity("opencode").targetId, "opencode-go");
 		const result = route({
 			requiredCapability: "standard",
-			only: ["agy"],
+			only: ["opencode"],
 		});
-		strictEqual(result.provider, "agy");
-		strictEqual(result.resolvedTargetId, "antigravity-claude");
+		strictEqual(result.provider, "opencode");
+		strictEqual(result.resolvedTargetId, "opencode-go");
 	});
 
-	it("routeBlind uses the enabled Claude target for a plain agy alias", () => {
-		const result = routeBlind(["agy"]);
-		strictEqual(result.provider, "agy");
-		strictEqual(result.resolvedTargetId, "antigravity-claude");
+	it("routeBlind uses the enabled OpenCode Go target for a plain opencode alias", () => {
+		const result = routeBlind(["opencode"]);
+		strictEqual(result.provider, "opencode");
+		strictEqual(result.resolvedTargetId, "opencode-go");
 	});
 
-	it("routeBlind rejects an exact disabled Gemini target without same-harness fallback", () => {
-		const result = routeBlind([ANTIGRAVITY]);
+	it("routeBlind rejects an exact disabled OpenCode Zen target without same-harness fallback", () => {
+		const result = routeBlind([OPENCODE_ZEN]);
 		strictEqual(result.provider, null);
 		strictEqual(result.reason, "no_eligible_blind");
 	});
@@ -276,35 +274,35 @@ describe("route() gives each agy target independent candidacy (C.5/C.6)", () => 
 	it("allows an exact target id to select only its shared-harness target", () => {
 		writeSnapshot([
 			{
-				name: ANTIGRAVITY_CLAUDE,
+				name: OPENCODE_GO,
 				ok: true,
 				windows: [{ percent_left: 40, pace_delta: 0 }],
 			},
 			{
-				name: ANTIGRAVITY,
+				name: OPENCODE_ZEN,
 				ok: true,
 				windows: [{ percent_left: 95, pace_delta: 0 }],
 			},
 		]);
 		const result = route({
 			requiredCapability: "standard",
-			only: ["antigravity-claude"],
+			only: ["opencode-go"],
 		});
-		strictEqual(result.provider, ANTIGRAVITY_CLAUDE);
-		strictEqual(result.resolvedTargetId, "antigravity-claude");
+		strictEqual(result.provider, OPENCODE_GO);
+		strictEqual(result.resolvedTargetId, "opencode-go");
 	});
 
-	it("--only-provider cannot force the disabled Gemini target", () => {
+	it("--only-provider cannot force the disabled OpenCode Zen target", () => {
 		writeSnapshot([
 			{
-				name: ANTIGRAVITY,
+				name: OPENCODE_ZEN,
 				ok: true,
 				windows: [{ percent_left: 99, pace_delta: 0 }],
 			},
 		]);
 		const result = route({
 			requiredCapability: "standard",
-			only: ["antigravity"],
+			only: ["opencode-zen"],
 		});
 		strictEqual(result.provider, null);
 		strictEqual(result.resolvedTargetId, null);

@@ -11,6 +11,7 @@ Noteworthy changes follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en
 
 ### Changed
 
+- The `antigravity-claude` target is removed because `agy` no longer offers Claude models.
 - The Antigravity adapter accepts Gemini 4 Hydrogen (`gemini-4-hydrogen-low`, `-medium`, `-high`) in place of Gemini 3.8 Flash, which `agy` 1.5.21 no longer offers.
 - README and INVARIANTS rewritten in plain English with no token growth.
 - Codex can complete its native request backoff and retries without Switchyard terminating it on rate-limit-like output; the existing provider deadline and cancellation still apply.

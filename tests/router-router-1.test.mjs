@@ -338,25 +338,26 @@ describe("router (INV-4: dispatch only to a snapshot-available funded provider)"
 		}
 	});
 
-	it("rejects disabled Gemini target id while accepting enabled Agy Claude", () => {
+	it("rejects disabled Vibe target id while accepting enabled Vibe Code", () => {
 		const rosterPath = join(
 			tmpdir(),
-			`switchyard-router-agy-target-${process.pid}-${randomUUID()}.json`,
+			`switchyard-router-vibe-target-${process.pid}-${randomUUID()}.json`,
 		);
 		const roster = withDispatchQualifiedDescriptors(
 			JSON.parse(readFileSync(FIXTURE_PATH, "utf8")),
 		);
-		roster.targets.antigravity.enabled = false;
-		roster.targets["antigravity-claude"] = {
-			harness: "agy",
+		roster.targets.vibe.enabled = false;
+		roster.targets["vibe-code"] = {
+			harness: "vibe",
+			snapshot_name: "Vibe Code",
 			enabled: true,
 			slots: {
 				low: [],
-				standard: [{ model_ref: "fixture/agy-standard", priority: 1 }],
+				standard: [{ model_ref: "fixture/vibe-standard", priority: 1 }],
 				high: [],
 			},
 			qualifications: {
-				"fixture-agy-standard": { status: "qualified" },
+				"fixture-vibe-standard": { status: "qualified" },
 			},
 		};
 		withDispatchQualifiedDescriptors(roster);
@@ -367,13 +368,13 @@ describe("router (INV-4: dispatch only to a snapshot-available funded provider)"
 		try {
 			createTestSnapshot([
 				{
-					name: "agy",
+					name: "Vibe Code",
 					ok: true,
 					windows: [{ percent_left: 80, pace_delta: 10 }],
 				},
 			]);
-			strictEqual(route({ only: ["antigravity"] }).provider, null);
-			strictEqual(route({ only: ["agy"] }).provider, "agy");
+			strictEqual(route({ only: ["vibe"] }).provider, null);
+			strictEqual(route({ only: ["vibe-code"] }).provider, "Vibe Code");
 		} finally {
 			if (previousPath === undefined) delete process.env.SWITCHYARD_ROSTER_PATH;
 			else process.env.SWITCHYARD_ROSTER_PATH = previousPath;

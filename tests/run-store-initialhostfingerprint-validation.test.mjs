@@ -282,7 +282,7 @@ describe("descriptor receipt harness binding", () => {
 
 		const descriptor = validateInvocationDescriptor(
 			{
-				target_id: "antigravity-claude",
+				target_id: "antigravity",
 				model_ref: "google/fixture",
 				selector: "fixture-gemini",
 				effort: null,
@@ -294,7 +294,7 @@ describe("descriptor receipt harness binding", () => {
 		const accepted = await updateRun(
 			opts.runId,
 			{
-				resolvedTargetId: "antigravity-claude",
+				resolvedTargetId: "antigravity",
 				activeTaskInvocationDescriptor: descriptor,
 				activeTaskDescriptorIdentity: descriptor.descriptor_identity,
 				activeTaskDescriptorHarness: "agy",

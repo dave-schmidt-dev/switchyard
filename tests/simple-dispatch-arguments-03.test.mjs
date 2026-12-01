@@ -377,10 +377,10 @@ describe("simple dispatch argument boundary", () => {
 			"1970-01-01T00:10:00Z",
 		];
 		strictEqual(
-			parseSimpleArgs([...base, "--only-provider", "antigravity-claude"], {
+			parseSimpleArgs([...base, "--only-provider", "antigravity"], {
 				now: () => 1_000,
 			}).onlyProviders[0],
-			"antigravity-claude",
+			"antigravity",
 		);
 		strictEqual(
 			parseSimpleArgs([...base, "--only-provider", "cursor"], {
@@ -388,7 +388,7 @@ describe("simple dispatch argument boundary", () => {
 			}).onlyProviders[0],
 			"cursor",
 		);
-		for (const pin of ["antigravity-claude, codex", "agy"]) {
+		for (const pin of ["antigravity, codex", "agy"]) {
 			throws(() =>
 				parseSimpleArgs([...base, "--only-provider", pin], {
 					now: () => 1_000,
@@ -397,13 +397,7 @@ describe("simple dispatch argument boundary", () => {
 		}
 		throws(() =>
 			parseSimpleArgs(
-				[
-					...base,
-					"--only-provider",
-					"codex",
-					"--only-provider",
-					"antigravity-claude",
-				],
+				[...base, "--only-provider", "codex", "--only-provider", "antigravity"],
 				{ now: () => 1_000 },
 			),
 		);

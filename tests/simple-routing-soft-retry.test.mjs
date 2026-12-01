@@ -26,7 +26,7 @@ import { tempDir } from "./helpers/tempdir.mjs";
 // (a) check_failed with retained partial on A continues to B, which succeeds.
 test("(a) check_failed with retained partial continues to next target and succeeds", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			retained: true,
 			result: {
@@ -43,18 +43,16 @@ test("(a) check_failed with retained partial continues to next target and succee
 	});
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 	// attempt A: terminal skipped, reason check_failed, no failedTargetIds entry
-	const attemptA = result.attempts.find(
-		(a) => a.targetId === "antigravity-claude",
-	);
+	const attemptA = result.attempts.find((a) => a.targetId === "antigravity");
 	ok(attemptA, "attempt A must be recorded");
 	strictEqual(attemptA.terminal, "skipped");
 	strictEqual(attemptA.reason, "check_failed");
 	deepStrictEqual(result.failedTargetIds, []);
 	// retainedPartials lists A
 	strictEqual(result.retainedPartials.length, 1);
-	strictEqual(result.retainedPartials[0].targetId, "antigravity-claude");
+	strictEqual(result.retainedPartials[0].targetId, "antigravity");
 	strictEqual(result.retainedPartials[0].reason, "check_failed");
 	ok(typeof result.retainedPartials[0].partialWorktree === "string");
 });
@@ -62,7 +60,7 @@ test("(a) check_failed with retained partial continues to next target and succee
 // (b) cleanup failure stops immediately with unsafe_failure and makes no second engine call.
 test("(b) cleanup failure stops with unsafe_failure, no second engine call", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -85,7 +83,7 @@ test("(b) cleanup failure stops with unsafe_failure, no second engine call", asy
 // (c) baseline failure stops with baseline_failed, no second call.
 test("(c) baseline failure stops with baseline_failed, no second engine call", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failurePhase: "baseline",
@@ -108,7 +106,7 @@ test("(d) trusted provider auth_expired puts target in failedTargetIds and conti
 		phase: "provider",
 	});
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: { providerReliability },
 			record: {
@@ -126,14 +124,14 @@ test("(d) trusted provider auth_expired puts target in failedTargetIds and conti
 	});
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
-	deepStrictEqual(result.failedTargetIds, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
+	deepStrictEqual(result.failedTargetIds, ["antigravity"]);
 });
 
 // (e) all eligible targets soft-fail → native_required with exhaustionCause "task_failures".
 test("(e) all targets soft-fail → native_required with exhaustionCause task_failures", async () => {
 	const f = fixture({
-		"antigravity-claude": { status: "failed" },
+		antigravity: { status: "failed" },
 		codex: { status: "failed" },
 		vibe: { status: "failed" },
 	});
@@ -156,7 +154,7 @@ test("(e2) typed check failures on every target report task_failures without poi
 		},
 	};
 	const f = fixture({
-		"antigravity-claude": checkFailed,
+		antigravity: checkFailed,
 		codex: checkFailed,
 		vibe: checkFailed,
 	});
@@ -174,7 +172,7 @@ test("(e2) typed check failures on every target report task_failures without poi
 test("(f) five soft-failing targets stop after 4 with soft_retry_budget_exhausted", async () => {
 	strictEqual(MAX_SOFT_ATTEMPTS_PER_TASK, 4);
 	const targets = [
-		"antigravity-claude",
+		"antigravity",
 		"codex",
 		"vibe",
 		"copilot",
@@ -200,7 +198,7 @@ test("(f) five soft-failing targets stop after 4 with soft_retry_budget_exhauste
 // (g) a pinned soft failure stops with its reason and no second call.
 test("(g) pinned soft failure stops with classification reason, no second engine call", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				failureReason: "empty_diff",
@@ -209,7 +207,7 @@ test("(g) pinned soft failure stops with classification reason, no second engine
 			},
 		},
 	});
-	f.options.onlyProviders = ["antigravity-claude"];
+	f.options.onlyProviders = ["antigravity"];
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "stop");
 	strictEqual(result.stopReason, "empty_diff");
@@ -219,7 +217,7 @@ test("(g) pinned soft failure stops with classification reason, no second engine
 // Verify retainedPartials is always present on every answer, including native_required.
 test("retainedPartials present on native_required response", async () => {
 	const f = fixture({
-		"antigravity-claude": { status: "failed" },
+		antigravity: { status: "failed" },
 		codex: { status: "failed" },
 		vibe: { status: "failed" },
 	});
@@ -231,7 +229,7 @@ test("retainedPartials present on native_required response", async () => {
 
 // Verify retainedPartials accumulates across multiple soft-fail attempts with retained clones.
 test("retainedPartials accumulates multiple retained clones across soft iterations", async () => {
-	const targets = ["antigravity-claude", "codex", "vibe"];
+	const targets = ["antigravity", "codex", "vibe"];
 	const overrides = Object.fromEntries(
 		targets.map((t) => [
 			t,
@@ -262,7 +260,7 @@ test("retainedPartials accumulates multiple retained clones across soft iteratio
 // rerouting: the passed work is applied to the moved HEAD, not redone.
 test("host_concurrency integration refusal with retained partial stops without rerouting", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			retained: true,
 			result: {
@@ -282,14 +280,14 @@ test("host_concurrency integration refusal with retained partial stops without r
 	strictEqual(result.direction, "stop");
 	strictEqual(result.stopReason, "host_concurrency");
 	strictEqual(result.retainedPartials.length, 1);
-	strictEqual(result.retainedPartials[0].targetId, "antigravity-claude");
+	strictEqual(result.retainedPartials[0].targetId, "antigravity");
 	ok(typeof result.retainedPartials[0].partialWorktree === "string");
 });
 
 // The same integration refusal without retained work keeps the soft-retry reroute.
 test("host_concurrency integration refusal without retained partial reroutes", async () => {
 	const f = fixture({
-		"antigravity-claude": {
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({
@@ -304,7 +302,7 @@ test("host_concurrency integration refusal without retained partial reroutes", a
 		codex: { status: "succeeded" },
 	});
 	const result = await runSimpleRoutingTask(f.options, f.deps);
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 	strictEqual(result.direction, "complete");
 });
 
@@ -443,8 +441,8 @@ test("(j) quota-only exhaustion reports capacity, not task failures", async () =
 		},
 	};
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex", "vibe"],
-		"antigravity-claude": quotaFailure,
+		__targets: ["antigravity", "codex", "vibe"],
+		antigravity: quotaFailure,
 		codex: quotaFailure,
 		vibe: quotaFailure,
 	});
@@ -557,8 +555,8 @@ test("unverified quota evidence stays task-local without shared effects", async 
 // (k) One ordinary soft failure still makes the exhaustion a task failure.
 test("(k) a quota failure mixed with an ordinary failure reports task_failures", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": {
+		__targets: ["antigravity", "codex"],
+		antigravity: {
 			status: "failed",
 			result: {
 				providerReliability: createProviderReliabilityDiagnostic({

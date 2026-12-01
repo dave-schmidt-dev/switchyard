@@ -13,8 +13,8 @@ import { tempDir } from "./helpers/tempdir.mjs";
 
 test("a soft failure below the reroute floor stops without reaching the next target", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": { status: "failed" },
+		__targets: ["antigravity", "codex"],
+		antigravity: { status: "failed" },
 	});
 	let current = 0;
 	f.deps.now = () => current;
@@ -22,7 +22,7 @@ test("a soft failure below the reroute floor stops without reaching the next tar
 	const runSimpleTask = f.deps.runSimpleTask;
 	f.deps.runSimpleTask = async (...args) => {
 		const result = await runSimpleTask(...args);
-		if (result.targetId === "antigravity-claude")
+		if (result.targetId === "antigravity")
 			current = f.options.deadlineMs - 100_000;
 		return result;
 	};
@@ -31,13 +31,13 @@ test("a soft failure below the reroute floor stops without reaching the next tar
 	strictEqual(result.stopReason, "execution_failed");
 	strictEqual(result.stopReason, result.attempts[0].reason);
 	strictEqual(result.attempts.length, 1);
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 });
 
 test("a soft failure above the reroute floor continues to the next target", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": { status: "failed" },
+		__targets: ["antigravity", "codex"],
+		antigravity: { status: "failed" },
 	});
 	let current = 0;
 	f.deps.now = () => current;
@@ -45,19 +45,19 @@ test("a soft failure above the reroute floor continues to the next target", asyn
 	const runSimpleTask = f.deps.runSimpleTask;
 	f.deps.runSimpleTask = async (...args) => {
 		const result = await runSimpleTask(...args);
-		if (result.targetId === "antigravity-claude")
+		if (result.targetId === "antigravity")
 			current = f.options.deadlineMs - 200_000;
 		return result;
 	};
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 });
 
 test("a short task still reroutes below the module floor while above its own floor", async () => {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": { status: "failed" },
+		__targets: ["antigravity", "codex"],
+		antigravity: { status: "failed" },
 	});
 	let current = 0;
 	f.deps.now = () => current;
@@ -65,23 +65,23 @@ test("a short task still reroutes below the module floor while above its own flo
 	const runSimpleTask = f.deps.runSimpleTask;
 	f.deps.runSimpleTask = async (...args) => {
 		const result = await runSimpleTask(...args);
-		if (result.targetId === "antigravity-claude")
+		if (result.targetId === "antigravity")
 			current = f.options.deadlineMs - 5_000;
 		return result;
 	};
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 });
 
 test("a first attempt still starts with only 30 s left of a 30-minute deadline", async () => {
-	const f = fixture({ __targets: ["antigravity-claude", "codex"] });
+	const f = fixture({ __targets: ["antigravity", "codex"] });
 	const current = 30 * 60_000 - 30_000;
 	f.deps.now = () => current;
 	f.options.deadlineMs = 30 * 60_000;
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 });
 
 const DEADLINE_MS = 30 * 60_000;
@@ -95,8 +95,8 @@ const FIT_REFUSAL = "task_estimate_exceeds_budget";
  */
 function lateFailureFixture({ estimateMinutes, refuseRetry = false } = {}) {
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": { status: "failed" },
+		__targets: ["antigravity", "codex"],
+		antigravity: { status: "failed" },
 	});
 	let current = 0;
 	f.deps.now = () => current;
@@ -120,8 +120,7 @@ function lateFailureFixture({ estimateMinutes, refuseRetry = false } = {}) {
 				errorKind: "validation_failed",
 			};
 		const result = await engine(opts, context);
-		if (result.targetId === "antigravity-claude")
-			current = DEADLINE_MS - 200_000;
+		if (result.targetId === "antigravity") current = DEADLINE_MS - 200_000;
 		return result;
 	};
 	return { ...f, rows, engineCalls };
@@ -135,7 +134,7 @@ test("a reroute that cannot fit the estimate stops with the failed attempt's out
 	strictEqual(result.attempts.length, 1);
 	strictEqual(result.stopReason, result.attempts[0].reason);
 	strictEqual(result.stopReason, "execution_failed");
-	strictEqual(result.result.targetId, "antigravity-claude");
+	strictEqual(result.result.targetId, "antigravity");
 	strictEqual(result.retrySkipped.reason, FIT_REFUSAL);
 	strictEqual(result.retrySkipped.deadlineConsumedMs, 1_600_000);
 	const fit = result.retrySkipped.deadlineFit;
@@ -160,7 +159,7 @@ test("a reroute that fits the estimate still happens", async () => {
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
 	strictEqual(result.retrySkipped, undefined);
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 });
 
 test("without an estimate the same late failure still reroutes", async () => {
@@ -168,11 +167,11 @@ test("without an estimate the same late failure still reroutes", async () => {
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
 	strictEqual(result.retrySkipped, undefined);
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 });
 
 test("a pre-allocation fit refusal that reaches the engine stops as the fit refusal", async () => {
-	const f = fixture({ __targets: ["antigravity-claude", "codex"] });
+	const f = fixture({ __targets: ["antigravity", "codex"] });
 	f.deps.runSimpleTask = async (_options, context) => ({
 		status: "failed",
 		runId: context.runId,
@@ -195,8 +194,8 @@ test("a start-admission fit refusal after allocation stops as the fit refusal", 
 		failurePhase: "route",
 	});
 	const f = fixture({
-		__targets: ["antigravity-claude", "codex"],
-		"antigravity-claude": {
+		__targets: ["antigravity", "codex"],
+		antigravity: {
 			status: "failed",
 			result: {
 				failurePhase: "route",
@@ -213,7 +212,7 @@ test("a start-admission fit refusal after allocation stops as the fit refusal", 
 	strictEqual(result.direction, "stop");
 	strictEqual(result.stopReason, FIT_REFUSAL);
 	strictEqual(result.attempts[0].reason, "unsafe_failure");
-	deepStrictEqual(f.calls, ["antigravity-claude"]);
+	deepStrictEqual(f.calls, ["antigravity"]);
 });
 
 test("the simple CLI passes retrySkipped and retained partials through", async () => {
@@ -269,7 +268,7 @@ test("the simple CLI passes retrySkipped and retained partials through", async (
 	const retainedPartials = [
 		{
 			attemptId: "a1",
-			targetId: "antigravity-claude",
+			targetId: "antigravity",
 			reason: "check_failed",
 			partialWorktree: "/scratch/partial",
 		},

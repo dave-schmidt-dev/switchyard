@@ -43,10 +43,6 @@ export function setupHealthFixture() {
 	const roster = JSON.parse(
 		readFileSync(resolve("tests/fixtures/roster.fixture.json"), "utf8"),
 	);
-	roster.targets["antigravity-claude"] = {
-		...structuredClone(roster.targets.antigravity),
-		snapshot_name: "Antigravity Claude fixture",
-	};
 	roster.targets["vibe-code"] = {
 		...structuredClone(roster.targets.vibe),
 		snapshot_name: "Vibe Code fixture",
@@ -82,13 +78,6 @@ export function descriptorFor(targetId) {
 			"vibe",
 			"fixture/vibe-code-standard",
 			"fixture-vibe-code-standard",
-			null,
-			[],
-		],
-		"antigravity-claude": [
-			"agy",
-			"fixture/agy-standard",
-			"fixture-agy-standard",
 			null,
 			[],
 		],

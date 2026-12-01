@@ -190,22 +190,22 @@ test("liveRouteExhaustion ignores malformed records and removes expired ones", (
 
 test("a quota_exhausted attempt marks the target exhausted for an hour", async () => {
 	const f = fixture({
-		"antigravity-claude": trustedQuotaFailure(),
+		antigravity: trustedQuotaFailure(),
 	});
 	f.deps.now = () => NOW;
 	f.options.deadlineMs = NOW + 60_000;
 	const result = await runSimpleRoutingTask(f.options, f.deps);
 	strictEqual(result.direction, "complete");
-	deepStrictEqual(f.calls, ["antigravity-claude", "codex"]);
+	deepStrictEqual(f.calls, ["antigravity", "codex"]);
 	deepStrictEqual(
 		JSON.parse(
-			readFileSync(recordFile(f.deps.stateRoot, "antigravity-claude"), "utf8"),
+			readFileSync(recordFile(f.deps.stateRoot, "antigravity"), "utf8"),
 		),
-		{ targetId: "antigravity-claude", until: NOW + ROUTE_EXHAUSTION_TTL_MS },
+		{ targetId: "antigravity", until: NOW + ROUTE_EXHAUSTION_TTL_MS },
 	);
 	deepStrictEqual(
 		liveRouteExhaustion({ stateRoot: f.deps.stateRoot, now: () => NOW }),
-		[{ targetId: "antigravity-claude", until: NOW + ROUTE_EXHAUSTION_TTL_MS }],
+		[{ targetId: "antigravity", until: NOW + ROUTE_EXHAUSTION_TTL_MS }],
 	);
 });
 
@@ -222,7 +222,7 @@ test("non-quota failures write no exhaustion record", async () => {
 			},
 		},
 	]) {
-		const f = fixture({ "antigravity-claude": behavior });
+		const f = fixture({ antigravity: behavior });
 		const result = await runSimpleRoutingTask(f.options, f.deps);
 		strictEqual(result.direction, "complete");
 		strictEqual(existsSync(join(f.deps.stateRoot, "route-exhaustion")), false);
@@ -231,7 +231,7 @@ test("non-quota failures write no exhaustion record", async () => {
 
 test("an exhaustion record write failure never changes the routing outcome", async () => {
 	const f = fixture({
-		"antigravity-claude": trustedQuotaFailure(),
+		antigravity: trustedQuotaFailure(),
 	});
 	const warnings = [];
 	f.deps.onRoutingWarning = (message) => warnings.push(message);
@@ -250,7 +250,7 @@ test("an exhaustion record write failure never changes the routing outcome", asy
 test("an exhaustion record write failure with a throwing warning sink leaves the outcome unchanged", async () => {
 	const quotaFixture = () => {
 		const f = fixture({
-			"antigravity-claude": trustedQuotaFailure(),
+			antigravity: trustedQuotaFailure(),
 		});
 		writeFileSync(
 			join(f.deps.stateRoot, "route-exhaustion"),

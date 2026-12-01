@@ -2,7 +2,6 @@ export const SIMPLE_PROVIDERS = Object.freeze([
 	"claude-code",
 	"codex",
 	"antigravity",
-	"antigravity-claude",
 	"cursor",
 	"opencode-go",
 	"vibe",
@@ -26,12 +25,6 @@ export const SIMPLE_TARGET_ADAPTERS = Object.freeze([
 			"gemini-4-hydrogen-medium",
 			"gemini-4-hydrogen-high",
 		]),
-	}),
-	Object.freeze({
-		targetId: "antigravity-claude",
-		harness: "agy",
-		kind: "agy",
-		selectors: Object.freeze(["claude-sonnet-4-6"]),
 	}),
 	Object.freeze({
 		targetId: "copilot-student",
