@@ -50,3 +50,4 @@ spikes/
 
 # personal opencode agent-permission config (not shared team config)
 opencode.jsonc
+.build/
