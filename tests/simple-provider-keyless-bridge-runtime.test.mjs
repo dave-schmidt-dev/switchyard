@@ -240,8 +240,22 @@ for (const [target, model, variant, expectedEffort] of [
 						model: body.model,
 						choices: [{ index: 0, delta, finish_reason: finishReason }],
 					})}\n\n`;
+				const usageFrame = body.stream_options?.include_usage
+					? `data: ${JSON.stringify({
+							id: "chatcmpl-synthetic",
+							object: "chat.completion.chunk",
+							created: 1,
+							model: body.model,
+							choices: [],
+							usage: {
+								prompt_tokens: 10,
+								completion_tokens: 4,
+								total_tokens: 14,
+							},
+						})}\n\n`
+					: "";
 				response.end(
-					`${frame({ role: "assistant", content: "stdin-probe-ok" })}${frame({}, "stop")}data: [DONE]\n\n`,
+					`${frame({ role: "assistant", content: "stdin-probe-ok" })}${frame({}, "stop")}${usageFrame}data: [DONE]\n\n`,
 				);
 			});
 		});
@@ -362,7 +376,7 @@ test("cleanup trouble never replaces the first reason, and still fails closed", 
 		assert.match(alone.error.message, /provider process group did not stop/u);
 		// A runtime directory that cannot be removed behaves the same way.
 		const lock =
-			'mkdir "$HOME/locked" && : > "$HOME/locked/f" && chmod 500 "$HOME/locked"\n';
+			'mkdir "$HOME/locked" && : > "$HOME/locked/f" && chflags uchg "$HOME/locked"\n';
 		const locked = await runFake(item, `${lock}kill -KILL $$`);
 		const lockedAlone = await runFake(item, `${lock}exit 0`);
 		assert.match(formatBridgeFailure(locked.error), REASON);
@@ -370,6 +384,7 @@ test("cleanup trouble never replaces the first reason, and still fails closed", 
 		assert.match(lockedAlone.error.message, /runtime cleanup failed/u);
 	} finally {
 		process.kill = realKill;
+		spawnSync("/usr/bin/chflags", ["-R", "nouchg", item.root]);
 		spawnSync("/bin/chmod", ["-R", "u+rwx", item.root]);
 		item.cleanup();
 	}
