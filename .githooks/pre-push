@@ -5,6 +5,12 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 export PATH="node_modules/.bin:$PATH"
+# The strict host gate needs an explicit shared pytest venv; take it from
+# local git config (git config switchyard.pytestVenv ~/.venvs/<name>) if unset.
+if [ -z "${SWITCHYARD_TEST_PYTEST_VENV:-}" ]; then
+	venv=$(git config --get --path switchyard.pytestVenv)
+	[ -n "$venv" ] && export SWITCHYARD_TEST_PYTEST_VENV="$venv"
+fi
 # Drop repository-local hook variables before fixture repositories run.
 unset $(git rev-parse --local-env-vars)
 GATE='npm run validate:host'

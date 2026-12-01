@@ -11,6 +11,7 @@ Noteworthy changes follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en
 
 ### Changed
 
+- The pre-push hook reads the shared pytest venv for the strict host gate from local `git config switchyard.pytestVenv` when `SWITCHYARD_TEST_PYTEST_VENV` is unset.
 - The `antigravity-claude` target is removed because `agy` no longer offers Claude models.
 - The Antigravity adapter accepts Gemini 4 Hydrogen (`gemini-4-hydrogen-low`, `-medium`, `-high`) in place of Gemini 3.8 Flash, which `agy` 1.5.21 no longer offers.
 - README and INVARIANTS rewritten in plain English with no token growth.
