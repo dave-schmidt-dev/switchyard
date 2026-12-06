@@ -39,7 +39,7 @@ test("validateModelArg - accepts embedded dash", () => {
 test("validateModelArg - accepts legitimate display-name string", () => {
 	// Display-name with spaces and parentheses
 	assert.doesNotThrow(
-		() => validateModelArg("Gemini 3.6 Flash (High)", "model"),
+		() => validateModelArg("Gemini 4 Hydrogen (High)", "model"),
 		"should accept legitimate display-name string",
 	);
 

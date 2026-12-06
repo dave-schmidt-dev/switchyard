@@ -13,7 +13,7 @@ const SAFE_PARALLELS_UUID_RE =
 // Safe model-argument pattern: broader than SAFE_IDENTIFIER_RE because model
 // values are only ever delivered as a single execFileSync argv element (never
 // interpolated into a shell string), so display-name conventions like
-// "Gemini 3.6 Flash (High)" are legitimate. Still rejects shell metacharacters
+// "Gemini 4 Hydrogen (High)" are legitimate. Still rejects shell metacharacters
 // as defense-in-depth against a future refactor accidentally adding a shell.
 // Rejects any value starting with `-` to prevent flag-like values (defense-in-depth
 // against model values becoming attacker-controlled in the future).

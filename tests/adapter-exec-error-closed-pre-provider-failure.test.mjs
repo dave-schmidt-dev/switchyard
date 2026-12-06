@@ -223,9 +223,9 @@ describe("describeExecError — provider-scoped quota classification", () => {
 
 describe("describeExecError — provider-scoped unresolvable-model classification", () => {
 	const AGY_UNKNOWN_MODEL_STDERR = [
-		'Error: invalid model selection (--model "gemini-3.7-flash-medium" --effort ""): model gemini-3.7-flash-medium is not recognized as a known model or custom model in settings',
+		'Error: invalid model selection (--model "gemini-3.8-flash-high" --effort ""): model gemini-3.8-flash-high is not recognized as a known model or custom model in settings',
 		"Available models:",
-		"  Gemini 3.6 Flash (High)",
+		"  Gemini 4 Hydrogen (High)",
 	].join("\n");
 
 	it("classifies the verified Agy phrase and keeps the provider's own words in the transient reason", () => {
