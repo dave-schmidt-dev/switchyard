@@ -1,5 +1,5 @@
 // @test-phase: other
-import { deepStrictEqual, strictEqual } from "node:assert";
+import { deepStrictEqual, ok, strictEqual } from "node:assert";
 import { EventEmitter } from "node:events";
 import { describe, it } from "node:test";
 import {
@@ -46,6 +46,17 @@ describe("provider reliability record", () => {
 			(adapter) => adapter.harness === "agy",
 		).map((adapter) => adapter.targetId);
 		deepStrictEqual(agyTargets, ["antigravity"]);
+		// One selector per Gemini 4 tier: Hydrogen (low), Neon (standard), Carbon (high).
+		const agySelectors = SIMPLE_TARGET_ADAPTERS.find(
+			(adapter) => adapter.targetId === "antigravity",
+		)?.selectors;
+		for (const selector of [
+			"gemini-4-hydrogen-high",
+			"gemini-4-neon-high",
+			"gemini-4-carbon-high",
+		]) {
+			ok(agySelectors.includes(selector), `${selector} is dispatchable`);
+		}
 		for (const targetId of agyTargets) {
 			strictEqual(
 				SIMPLE_TARGET_ADAPTERS.find((adapter) => adapter.targetId === targetId)
