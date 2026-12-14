@@ -2,7 +2,6 @@ export const SIMPLE_PROVIDERS = Object.freeze([
 	"claude-code",
 	"codex",
 	"antigravity",
-	"cursor",
 	"opencode-go",
 	"vibe",
 	"vibe-code",

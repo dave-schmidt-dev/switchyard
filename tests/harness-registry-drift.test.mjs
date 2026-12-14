@@ -10,11 +10,6 @@
 // `src/switchyard/simple/target-adapters.mjs`, the adapter table of the only
 // dispatch lane. A target with no entry there cannot dispatch at all.
 //
-// `cursor-pro` is the one enabled target without a simple adapter. It is
-// named in `KNOWN_UNADAPTED_TARGETS` rather than filtered silently, and a
-// guard below fails as soon as it gains an adapter, so the exception cannot
-// outlive its reason.
-//
 // Scope (locked, PM-3/PM-11 -- do not widen): iterate ONLY *enabled*
 // switchyard-dispatch targets from ~/.agent/roster.json.
 //   - Catalog-only entries (`claude-fable-5`, `kimi-k2.7-code`) are never
@@ -45,14 +40,6 @@ const REPO_ROOT = join(import.meta.dirname, "..");
 const README_PATH = join(REPO_ROOT, "README.md");
 const ROSTER_PATH = join(HOST_HOME, ".agent", "roster.json");
 
-/**
- * Enabled targets that have no simple adapter yet. Simple fails closed for
- * them with `simple_lane_unavailable`; each entry records why it is allowed.
- */
-const KNOWN_UNADAPTED_TARGETS = Object.freeze({
-	"cursor-pro": "no simple adapter yet; dispatch fails closed",
-});
-
 /** Harness ids that have a live simple adapter. */
 function liveSimpleHarnesses(adapters) {
 	return new Set(adapters.map((adapter) => adapter.harness));
@@ -68,7 +55,6 @@ function findHarnessDriftViolations(targets, liveAdapterHarnesses) {
 	const violations = [];
 	for (const [targetId, target] of Object.entries(targets)) {
 		if (target?.enabled !== true) continue;
-		if (Object.hasOwn(KNOWN_UNADAPTED_TARGETS, targetId)) continue;
 		const harness = target.harness;
 		if (typeof harness !== "string" || !liveAdapterHarnesses.has(harness)) {
 			violations.push(
@@ -105,17 +91,6 @@ describe("harness registry drift (Task 1.6b)", {
 		);
 	});
 
-	it("every known unadapted target still lacks a simple adapter", () => {
-		for (const targetId of Object.keys(KNOWN_UNADAPTED_TARGETS)) {
-			ok(
-				!SIMPLE_TARGET_ADAPTERS.some(
-					(adapter) => adapter.targetId === targetId,
-				),
-				`${targetId} now has a simple adapter; drop it from KNOWN_UNADAPTED_TARGETS`,
-			);
-		}
-	});
-
 	it("roster.json has at least one enabled target to check", () => {
 		ok(
 			enabledTargetIds.length > 0,
@@ -124,7 +99,6 @@ describe("harness registry drift (Task 1.6b)", {
 	});
 
 	for (const targetId of enabledTargetIds) {
-		if (Object.hasOwn(KNOWN_UNADAPTED_TARGETS, targetId)) continue;
 		it(`${targetId}: harness resolves to a live adapter entry`, () => {
 			const harness = targets[targetId].harness;
 			ok(
@@ -432,9 +406,7 @@ describe("harness registry drift (Task 1.6b)", {
 			const tmpDir = tempDir("harness-drift-mutation-");
 			try {
 				const corrupted = JSON.parse(JSON.stringify(roster));
-				const firstEnabledId = enabledTargetIds.find(
-					(id) => !Object.hasOwn(KNOWN_UNADAPTED_TARGETS, id),
-				);
+				const firstEnabledId = enabledTargetIds[0];
 				corrupted.targets[firstEnabledId].harness = "totally-bogus-harness-xyz";
 				const corruptedPath = join(tmpDir, "roster.corrupted.json");
 				writeFileSync(corruptedPath, JSON.stringify(corrupted));

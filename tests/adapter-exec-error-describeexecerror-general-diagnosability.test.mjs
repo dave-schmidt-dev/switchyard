@@ -130,7 +130,6 @@ describe("reauthHintFor", () => {
 		for (const [provider, needle] of [
 			["claude", "claude auth login"],
 			["codex", "codex login --device-auth"],
-			["cursor", "cursor-agent login"],
 			["copilot", "copilot login"],
 			["opencode", "opencode auth login"],
 			["agy", "agy --print hi"],

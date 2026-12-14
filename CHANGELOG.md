@@ -4,6 +4,10 @@ Noteworthy changes follow [Keep a Changelog 1.1.0](https://keepachangelog.com/en
 
 ## [Unreleased]
 
+### Removed
+
+- Cursor Agent: `cursor` leaves the simple provider, routing-state target and harness lists, `cursor-pro` leaves the qualified-provider list, the Cursor quota and re-login hints are dropped from exec-error handling, and the `cursor-agent` row, installer extraction and host-sync update are dropped from the macOS VM CLI manifest and scripts. The roster no longer carries a Cursor target. The dormant Cursor pacing and `ap` last-resort code in the router remains until a separate cleanup.
+
 ### Fixed
 
 - The Vibe bridge and launcher find the session record that Vibe 3.1.5 writes under `logs/session/unified/`, so completed Vibe runs no longer fail the model-alias check. Older flat session layouts are still accepted.

@@ -382,11 +382,10 @@ describe("simple dispatch argument boundary", () => {
 			}).onlyProviders[0],
 			"antigravity",
 		);
-		strictEqual(
+		throws(() =>
 			parseSimpleArgs([...base, "--only-provider", "cursor"], {
 				now: () => 1_000,
-			}).onlyProviders[0],
-			"cursor",
+			}),
 		);
 		for (const pin of ["antigravity, codex", "agy"]) {
 			throws(() =>

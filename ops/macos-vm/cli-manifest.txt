@@ -15,7 +15,7 @@
 # hash stops matching the vendor's artifact, the vendor changed it: regenerate,
 # review the diff, and commit it.
 #
-# The four script refs are unversioned endpoints. Their content is not pinned by
+# The three script refs are unversioned endpoints. Their content is not pinned by
 # anything except the hash on the row, and the vendor is free to change it
 # without notice. The two npm refs are version-pinned and independently
 # checkable against the public registry.
@@ -23,7 +23,6 @@
 claude|script|https://claude.ai/install.sh|bash|3a68d3406cf674e17bed1733a4dcf37805e2e47d87417700007d7e1aa766a944|2.1.285
 codex|script|https://chatgpt.com/codex/install.sh|bash|150e3cf675682efeaac115aa3747add3f27887896d04ce6d0b56478d8b428bf6|0.159.2
 agy|script|https://antigravity.google/cli/install.sh|bash|ee1ea43ce4e9e56356c4ab6dad907ef357ae4bdfcaadb682735909fb57c9c640|1.2.14
-cursor-agent|script|https://cursor.com/install|bash|355ceed4ac821b5fed8faf286bd8ab4df4952423393e09b155052247e7c6ebb5|2026.09.28-64d2043
 copilot|npm|@github/copilot|1.0.89|afaff79c8dedafb2f99d304063ea567c34e96a8dbdf252296ccd3ab524181ea6|1.0.89
 opencode|npm|opencode-ai|1.18.30|3a97a99230d07fcbe6fd1ea2a001556297225d57f55d7880d3c9e6e29960ae90|1.18.30
 vibe|brew|mistral-vibe|2.25.0|1d51d99904fc7dd82bbd0f06d76b14a47f4b54d045029a3c701b4fec2e92862c|2.25.0

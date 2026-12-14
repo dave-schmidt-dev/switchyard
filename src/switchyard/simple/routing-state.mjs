@@ -22,7 +22,6 @@ const TARGETS = new Set([
 	"claude-code",
 	"codex",
 	"antigravity",
-	"cursor",
 	"opencode-go",
 	"vibe",
 	"vibe-code",

@@ -138,30 +138,13 @@ describe("describeExecError — provider-scoped quota classification", () => {
 		ok(described.error.includes("Individual quota reached"));
 	});
 
-	it("classifies Cursor only when both verified usage markers are present", () => {
-		const described = describeExecError(
-			fakeExecError({
-				stderr: "Request denied: out-of-usage; your limit is unavailable",
-				code: 1,
-			}),
-			{ provider: "cursor" },
-		);
-
-		strictEqual(described.errorKind, "quota_exhausted");
-	});
-
 	it("rejects near misses, generic rate limits, and provider cross-talk", () => {
 		const cases = [
 			{ provider: "agy", output: "Quota reached", label: "Agy near miss" },
 			{
 				provider: "cursor",
-				output: "out of usage",
-				label: "Cursor missing limit marker",
-			},
-			{
-				provider: "cursor",
-				output: "your limit is unavailable",
-				label: "Cursor missing usage marker",
+				output: "out of usage; your limit is unavailable",
+				label: "removed Cursor provider is no longer classified",
 			},
 			{
 				provider: "unknown",

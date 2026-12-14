@@ -145,7 +145,6 @@ export const QUALIFIED_PROVIDERS = Object.freeze([
 	"antigravity",
 	"claude-code",
 	"copilot-student",
-	"cursor-pro",
 	"opencode-go",
 	"opencode-mistral",
 	"vibe",

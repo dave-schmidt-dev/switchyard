@@ -248,7 +248,6 @@ describe("provider process lifecycle", () => {
 			["claude", "claude"],
 			["codex", "codex"],
 			["agy", "agy"],
-			["cursor", "cursor-agent"],
 			["copilot", "copilot"],
 			["opencode", "opencode"],
 			["vibe", "vibe"],

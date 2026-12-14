@@ -44,7 +44,6 @@ const PROVIDER_BINARIES = Object.freeze({
 	claude: new Set(["claude"]),
 	codex: new Set(["codex"]),
 	agy: new Set(["agy"]),
-	cursor: new Set(["cursor", "cursor-agent"]),
 	copilot: new Set(["copilot"]),
 	opencode: new Set(["opencode"]),
 	vibe: new Set(["vibe"]),
@@ -128,7 +127,6 @@ const REAUTH_LOGIN = {
 	claude: "claude auth login",
 	codex: "codex login --device-auth",
 	agy: "agy --print hi",
-	cursor: "NO_OPEN_BROWSER=1 cursor-agent login",
 	copilot: "copilot login",
 	opencode: "opencode auth login",
 };
@@ -146,12 +144,6 @@ function isQuotaExhausted(text, provider) {
 		typeof provider === "string" ? provider.toLowerCase() : "";
 	if (providerKey === "agy") {
 		return QUOTA_FAILURE_SIGNATURES.agy.test(text);
-	}
-	if (providerKey === "cursor") {
-		return (
-			QUOTA_FAILURE_SIGNATURES.cursor.usage.test(text) &&
-			QUOTA_FAILURE_SIGNATURES.cursor.limit.test(text)
-		);
 	}
 	return false;
 }

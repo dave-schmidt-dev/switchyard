@@ -11,8 +11,6 @@ const providers = [
 	["claude", "claude"],
 	["codex", "codex"],
 	["agy", "agy"],
-	["cursor", "cursor"],
-	["cursor", "cursor-agent"],
 	["copilot", "copilot"],
 	["opencode", "opencode"],
 	["vibe", "vibe"],

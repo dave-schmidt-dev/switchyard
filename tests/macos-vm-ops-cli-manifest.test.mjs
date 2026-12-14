@@ -1,11 +1,10 @@
 // @test-phase: other
 import { ok, strictEqual } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { tempDir } from "./helpers/tempdir.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PKG_ROOT = resolve(__dirname, "..");
@@ -16,7 +15,6 @@ const REQUIRED_PROVIDERS = [
 	"claude",
 	"codex",
 	"agy",
-	"cursor-agent",
 	"copilot",
 	"opencode",
 	"vibe",
@@ -25,7 +23,6 @@ const EXPECTED_REFS = {
 	claude: "https://claude.ai/install.sh",
 	codex: "https://chatgpt.com/codex/install.sh",
 	agy: "https://antigravity.google/cli/install.sh",
-	"cursor-agent": "https://cursor.com/install",
 	copilot: "@github/copilot",
 	opencode: "opencode-ai",
 	vibe: "mistral-vibe",
@@ -40,14 +37,6 @@ const readManifestRows = () =>
 				line.split("|");
 			return { provider, kind, ref, detail, hash, version, rest, line };
 		});
-const extractShellFunction = (body, name) => {
-	const start = body.indexOf(`${name}() {`);
-	ok(start !== -1, `no ${name}() in script`);
-	const end = body.indexOf("\n}\n", start);
-	ok(end !== -1, `unterminated ${name}()`);
-	return body.slice(start, end + 3);
-};
-const scratch = () => tempDir("switchyard-vm-ops-");
 describe("the pinned CLI manifest", () => {
 	it("covers exactly the provider CLIs the host sync pins", () => {
 		const rows = readManifestRows();
@@ -154,61 +143,5 @@ describe("the pinned CLI manifest", () => {
 		);
 		strictEqual(rBadPattern.status, 1);
 		ok(rBadPattern.stderr.includes("invalid claude version"));
-	});
-
-	it("cursor version extraction behavior: one version passes, zero or two fail", () => {
-		const genBody = readFileSync(GENERATOR, "utf8");
-		const dir = scratch();
-		const extractCursorVersion = extractShellFunction(
-			genBody,
-			"extract_cursor_version",
-		);
-		const harness = join(dir, "cursor_extract.sh");
-		writeFileSync(
-			harness,
-			[
-				"#!/bin/bash",
-				"set -Eeuo pipefail",
-				'fail() { printf "FAIL: %s\\n" "$*" >&2; exit 1; }',
-				extractCursorVersion,
-				'extract_cursor_version "$1"',
-			].join("\n"),
-		);
-
-		const oneFile = join(dir, "one.sh");
-		writeFileSync(
-			oneFile,
-			`curl -s https://downloads.cursor.com/lab/2026.09.18-9a7762b/darwin-arm64\ncurl -s https://downloads.cursor.com/lab/2026.09.18-9a7762b/darwin-x64\n`,
-		);
-		const rOne = spawnSync("/bin/bash", [harness, oneFile], {
-			encoding: "utf8",
-		});
-		strictEqual(rOne.status, 0, `one version failed: ${rOne.stderr}`);
-		strictEqual(rOne.stdout.trim(), "2026.09.18-9a7762b");
-
-		const zeroFile = join(dir, "zero.sh");
-		writeFileSync(zeroFile, "echo 'no version url here'\n");
-		const rZero = spawnSync("/bin/bash", [harness, zeroFile], {
-			encoding: "utf8",
-		});
-		strictEqual(
-			rZero.status,
-			1,
-			`zero versions unexpectedly succeeded: ${rZero.stdout}`,
-		);
-
-		const twoFile = join(dir, "two.sh");
-		writeFileSync(
-			twoFile,
-			`curl -s https://downloads.cursor.com/lab/1.0.0/darwin-arm64\ncurl -s https://downloads.cursor.com/lab/2.0.0/darwin-arm64\n`,
-		);
-		const rTwo = spawnSync("/bin/bash", [harness, twoFile], {
-			encoding: "utf8",
-		});
-		strictEqual(
-			rTwo.status,
-			1,
-			`two versions unexpectedly succeeded: ${rTwo.stdout}`,
-		);
 	});
 });

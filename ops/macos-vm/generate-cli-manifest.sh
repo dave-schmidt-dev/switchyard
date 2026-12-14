@@ -1,7 +1,7 @@
 #!/bin/bash
 # Regenerate the CLI manifest consumed by sync-host-clis.sh --cli-manifest.
 #
-# The manifest is a point-in-time pin, not a vendor guarantee. Four of the six
+# The manifest is a point-in-time pin, not a vendor guarantee. Three of the six
 # providers install from an unversioned HTTPS installer URL whose content the
 # vendor can change at any moment; when that happens the recorded hash stops
 # matching. The fix is to re-run this script, review the diff, and commit the
@@ -12,7 +12,7 @@
 # tarball AND independently hashes the registry's advertised dist.tarball, and
 # refuses to emit a row unless the two agree. That row type is therefore
 # verifiable by anyone against the public registry, without trusting this
-# machine. The four script rows carry no such independent witness -- they attest
+# machine. The three script rows carry no such independent witness -- they attest
 # only to what this host downloaded at generation time.
 set -Eeuo pipefail
 IFS=$'\n\t'
@@ -25,7 +25,6 @@ readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly CLAUDE_URL="https://claude.ai/install.sh"
 readonly CODEX_URL="https://chatgpt.com/codex/install.sh"
 readonly AGY_URL="https://antigravity.google/cli/install.sh"
-readonly CURSOR_URL="https://cursor.com/install"
 readonly COPILOT_PACKAGE="@github/copilot"
 readonly OPENCODE_PACKAGE="opencode-ai"
 readonly VIBE_FORMULA="mistral-vibe"
@@ -61,7 +60,7 @@ Usage: generate-cli-manifest.sh --claude-version VERSION
                                 [--copilot-version VERSION]
                                 [--opencode-version VERSION]
 
-Writes the seven-row CLI manifest. claude and codex versions are required.
+Writes the six-row CLI manifest. claude and codex versions are required.
 npm versions default to whatever the registry currently publishes as `latest`;
 pin them explicitly to reproduce an older manifest. Use --out - to write to
 stdout instead of a file.
@@ -140,22 +139,6 @@ fetch_installer() {
   [[ -s "$destination" ]] || fail "installer download was empty: $url"
 }
 
-extract_cursor_version() {
-  local installer="$1"
-  local versions=()
-  local v
-  while IFS= read -r v; do
-    [[ -n "$v" ]] && versions+=("$v")
-  done < <(grep -o -E 'downloads\.cursor\.com/lab/[^/]+' "$installer" 2>/dev/null | sed -E 's|^downloads\.cursor\.com/lab/||' | sort -u || true)
-  if ((${#versions[@]} != 1)); then
-    fail "expected exactly one distinct cursor version in installer, found ${#versions[@]}"
-  fi
-  local version="${versions[0]}"
-  [[ "$version" =~ ^[0-9][0-9A-Za-z.+_-]*$ ]] ||
-    fail "invalid cursor version extracted: $version"
-  printf '%s\n' "$version"
-}
-
 extract_agy_version() {
   local installer="$1"
   local base_url
@@ -197,9 +180,6 @@ script_row() {
   size="$(wc -c <"$destination" | tr -d ' ')"
   if [[ -z "$version" ]]; then
     case "$provider" in
-      cursor-agent)
-        version="$(extract_cursor_version "$destination")"
-        ;;
       agy)
         version="$(extract_agy_version "$destination")"
         ;;
@@ -292,7 +272,7 @@ emit_manifest() {
 # hash stops matching the vendor's artifact, the vendor changed it: regenerate,
 # review the diff, and commit it.
 #
-# The four script refs are unversioned endpoints. Their content is not pinned by
+# The three script refs are unversioned endpoints. Their content is not pinned by
 # anything except the hash on the row, and the vendor is free to change it
 # without notice. The two npm refs are version-pinned and independently
 # checkable against the public registry.
@@ -301,7 +281,6 @@ HEADER
   script_row claude "$CLAUDE_URL" bash "$CLAUDE_VERSION"
   script_row codex "$CODEX_URL" bash "$CODEX_VERSION"
   script_row agy "$AGY_URL" bash
-  script_row cursor-agent "$CURSOR_URL" bash
   npm_row copilot "$COPILOT_PACKAGE" "$COPILOT_VERSION"
   npm_row opencode "$OPENCODE_PACKAGE" "$OPENCODE_VERSION"
   brew_row vibe "$VIBE_FORMULA" "$VIBE_VERSION" "$VIBE_SOURCE_URL"

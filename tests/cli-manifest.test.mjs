@@ -8,15 +8,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const MANIFEST = join(__dirname, "..", "ops", "macos-vm", "cli-manifest.txt");
 
-const PROVIDERS = [
-	"claude",
-	"codex",
-	"agy",
-	"cursor-agent",
-	"copilot",
-	"opencode",
-	"vibe",
-];
+const PROVIDERS = ["claude", "codex", "agy", "copilot", "opencode", "vibe"];
 const KINDS = ["script", "npm", "brew"];
 const SHA256 = /^[0-9a-f]{64}$/;
 const VERSION = /^[0-9][0-9A-Za-z.+_-]*$/;

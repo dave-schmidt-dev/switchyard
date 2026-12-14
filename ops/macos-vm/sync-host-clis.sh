@@ -17,7 +17,7 @@ IFS=$'\n\t'
 readonly SCRIPT_NAME="$(basename "$0")"
 readonly UPDATE_TIMEOUT_SECONDS=900
 readonly HEARTBEAT_SECONDS=30
-readonly KNOWN_PROVIDERS=(claude codex agy cursor-agent copilot opencode vibe)
+readonly KNOWN_PROVIDERS=(claude codex agy copilot opencode vibe)
 
 CLI_MANIFEST=""
 CHECK_ONLY=0
@@ -37,10 +37,10 @@ usage() {
 Usage:
   sync-host-clis.sh --cli-manifest PATH [--check] [--only PROVIDER]...
 
-Updates the host CLIs named by the manifest (all seven by default, or only the
+Updates the host CLIs named by the manifest (all six by default, or only the
 repeatable --only PROVIDERs) to their pinned versions. --check reports host
 versus pin and exits 1 on any difference without changing anything.
-PROVIDER is one of: claude codex agy cursor-agent copilot opencode vibe.
+PROVIDER is one of: claude codex agy copilot opencode vibe.
 EOF
 }
 
@@ -154,7 +154,6 @@ host_update() {
     claude) run_bounded "$UPDATE_TIMEOUT_SECONDS" brew upgrade --cask claude-code@latest ;;
     codex) run_bounded "$UPDATE_TIMEOUT_SECONDS" brew upgrade --cask codex ;;
     copilot) run_bounded "$UPDATE_TIMEOUT_SECONDS" copilot update ;;
-    cursor-agent) run_bounded "$UPDATE_TIMEOUT_SECONDS" cursor-agent update ;;
     agy) run_bounded "$UPDATE_TIMEOUT_SECONDS" agy update ;;
     opencode) run_bounded "$UPDATE_TIMEOUT_SECONDS" brew upgrade opencode ;;
     vibe) run_bounded "$UPDATE_TIMEOUT_SECONDS" uv tool install --force "mistral-vibe==$version" ;;

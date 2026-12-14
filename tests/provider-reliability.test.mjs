@@ -24,7 +24,6 @@ describe("provider reliability record", () => {
 			["claude", "claude"],
 			["codex", "codex"],
 			["agy", "agy"],
-			["cursor", "cursor-agent"],
 			["copilot", "copilot"],
 			["opencode", "opencode"],
 			["vibe", "vibe"],

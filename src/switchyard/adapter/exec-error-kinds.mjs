@@ -20,10 +20,6 @@ const AUTH_FAILURE_SIGNATURES = [
 ];
 const QUOTA_FAILURE_SIGNATURES = Object.freeze({
 	agy: /individual[\s.,:;_/-]+quota[\s.,:;_/-]+reached\b/i,
-	cursor: {
-		usage: /out[\s.,:;_/-]+of[\s.,:;_/-]+usage\b/i,
-		limit: /your[\s.,:;_/-]+limit\b/i,
-	},
 });
 const MODEL_UNAVAILABLE_SIGNATURES = Object.freeze({
 	agy: /is[\s.,:;_/-]+not[\s.,:;_/-]+recognized[\s.,:;_/-]+as[\s.,:;_/-]+a[\s.,:;_/-]+known[\s.,:;_/-]+model[\s.,:;_/-]+or[\s.,:;_/-]+custom[\s.,:;_/-]+model\b/i,
