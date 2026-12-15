@@ -234,7 +234,7 @@ describe("simple local execution path", () => {
 			},
 			antigravity: {
 				target_id: "antigravity",
-				selector: "gemini-4-hydrogen-medium",
+				selector: "gemini-4-hydrogen-high",
 				invocation_args: [],
 			},
 			"copilot-student": {

@@ -285,7 +285,7 @@ function localFixture() {
 			target_id: resolveTargetId(name),
 			selector:
 				resolveTargetId(name) === "antigravity"
-					? "gemini-4-hydrogen-medium"
+					? "gemini-4-hydrogen-high"
 					: "fixture-codex",
 			invocation_args: [],
 		}),

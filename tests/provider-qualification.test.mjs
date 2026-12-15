@@ -39,7 +39,7 @@ function fixtureRoster() {
 			"antigravity",
 			"agy",
 			[
-				["low", "gemini-4-hydrogen-medium", null],
+				["low", "gemini-4-hydrogen-high", null],
 				["standard", "gemini-4-hydrogen-high", null],
 			],
 		],

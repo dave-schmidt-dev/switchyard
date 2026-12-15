@@ -215,7 +215,7 @@ describe("roster loader — provider vocabularies and real-roster coherence", ()
 			harness: "agy",
 			enabled: false,
 			slots: {
-				low: [{ model_ref: "google/gemini-4-hydrogen-low" }],
+				low: [{ model_ref: "google/gemini-4-hydrogen-high" }],
 				standard: [],
 				high: [],
 			},

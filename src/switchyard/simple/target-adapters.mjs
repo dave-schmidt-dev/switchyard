@@ -20,8 +20,6 @@ export const SIMPLE_TARGET_ADAPTERS = Object.freeze([
 		harness: "agy",
 		kind: "agy",
 		selectors: Object.freeze([
-			"gemini-4-hydrogen-low",
-			"gemini-4-hydrogen-medium",
 			"gemini-4-hydrogen-high",
 			"gemini-4-neon-high",
 			"gemini-4-carbon-high",
